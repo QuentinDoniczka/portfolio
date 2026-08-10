@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
+/*
+ * --border carries every control outline (search input, idle chips, buttons), so it holds
+ * >= 3:1 against BOTH --bg and --surface in each palette (WCAG 1.4.11). --surface sits a
+ * perceptible step away from --bg (1.24:1 light, 1.31:1 dark) so a card reads as a card on
+ * its own, without leaning on the border alone.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #ffffff;
+  --surface: #e6e6ec;
+  --border: #7f7f8a;
+  --fg: #18181b;
+  --muted: #52566a;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --focus: #4f46e5;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0a0a0a;
+    --surface: #26262a;
+    --border: #71717c;
+    --fg: #ededed;
+    --muted: #a5a5b0;
+    --accent: #818cf8;
+    --accent-fg: #0a0a0a;
+    --focus: #818cf8;
   }
 }
 
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-fg);
+  --color-focus: var(--focus);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-card: 0.75rem;
+  --radius-chip: 9999px;
+  --container-content: 68rem;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+summary::-webkit-details-marker {
+  display: none;
 }
