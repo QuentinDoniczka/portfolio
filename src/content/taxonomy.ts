@@ -1,4 +1,4 @@
-import type { Theme } from "@/lib/taxonomy";
+import { THEMES, type Theme } from "@/lib/taxonomy";
 
 type ThemeCopy = {
   label: string;
@@ -32,3 +32,10 @@ export const THEME_COPY: Record<Theme, ThemeCopy> = {
       "Automatisation de la chaîne de livraison : intégration continue, conteneurs, tests et déploiements reproductibles.",
   },
 };
+
+/** Alphabetical by displayed label, not by slug: the menu is read, not queried. */
+export function themesByLabel(): readonly Theme[] {
+  return [...THEMES].sort((a, b) =>
+    THEME_COPY[a].label.localeCompare(THEME_COPY[b].label, "fr"),
+  );
+}

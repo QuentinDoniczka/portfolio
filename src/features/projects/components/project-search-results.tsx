@@ -1,16 +1,9 @@
 import Link from "next/link";
 import { INLINE_LINK_CLASS } from "@/components/ui-classes";
-import { filterProjects } from "@/lib/search";
+import { filterProjects, firstSearchParam } from "@/lib/search";
 import { getAllProjects } from "@/content/projects";
 import { NO_SEARCH_RESULTS_MESSAGE, projectCountLabel } from "@/content/site";
 import { ProjectGrid } from "./project-grid";
-
-function firstValue(value: string | string[] | undefined): string | undefined {
-  const first = Array.isArray(value) ? value[0] : value;
-  const trimmed = first?.trim();
-
-  return trimmed !== undefined && trimmed.length > 0 ? trimmed : undefined;
-}
 
 type ProjectSearchResultsProps = {
   searchParams: Promise<{ q?: string | string[] }>;
@@ -18,7 +11,7 @@ type ProjectSearchResultsProps = {
 
 export async function ProjectSearchResults({ searchParams }: ProjectSearchResultsProps) {
   const params = await searchParams;
-  const q = firstValue(params.q);
+  const q = firstSearchParam(params.q);
 
   const results = filterProjects(getAllProjects(), { q });
   const count = projectCountLabel(results.length);

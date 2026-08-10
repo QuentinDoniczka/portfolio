@@ -12,6 +12,7 @@ import {
 } from "@/content/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ThemeMenu } from "@/features/projects/components/theme-menu";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -62,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Aller au contenu principal
         </a>
-        <SiteHeader siteName={SITE_NAME} navItems={NAV_ITEMS} />
+        <SiteHeader siteName={SITE_NAME} navItems={NAV_ITEMS} menu={<ThemeMenu />} />
         {children}
         <SiteFooter siteName={SITE_NAME} email={CONTACT_EMAIL} links={SOCIAL_LINKS} />
       </body>

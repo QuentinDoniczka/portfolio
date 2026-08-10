@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { PageMain } from "@/components/page-main";
-import { SearchField } from "@/components/search-field";
 import { ACCENT_BUTTON_CLASS } from "@/components/ui-classes";
-import { ProjectGrid } from "@/features/projects/components/project-grid";
+import { SiteSearch } from "@/features/projects/components/site-search";
 import { ThemeChips } from "@/features/projects/components/theme-chips";
 import {
   ABOUT_PARAGRAPHS,
   CONTACT_EMAIL,
-  NO_PROJECTS_MESSAGE,
   SEARCH_COPY,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_TAGLINE,
   SOCIAL_LINKS,
 } from "@/content/site";
-import { getAllProjects } from "@/content/projects";
 import { absoluteUrl, organizationJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -25,23 +22,19 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <PageMain className="gap-16">
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col items-center gap-6 py-12 text-center">
         <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
           {SITE_TAGLINE}
         </h1>
-        <ThemeChips />
-        <SearchField
-          action="/work"
-          inputId="home-search-q"
-          label={SEARCH_COPY.label}
-          placeholder={SEARCH_COPY.placeholder}
-          submitLabel={SEARCH_COPY.submit}
-        />
-      </section>
+        <p className="max-w-xl text-muted">{SEARCH_COPY.invitation}</p>
 
-      <section className="flex flex-col gap-6">
-        <h2 className="text-2xl font-semibold text-foreground">Réalisations</h2>
-        <ProjectGrid projects={getAllProjects()} emptyMessage={NO_PROJECTS_MESSAGE} />
+        <div className="w-full max-w-xl">
+          <SiteSearch />
+        </div>
+
+        <p className="text-sm text-muted">{SEARCH_COPY.hint}</p>
+
+        <ThemeChips />
       </section>
 
       <section id="a-propos" className="flex flex-col gap-4">

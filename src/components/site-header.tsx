@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Route } from "next";
 import Link from "next/link";
 
@@ -9,9 +10,10 @@ type NavItem = {
 type SiteHeaderProps = {
   siteName: string;
   navItems: readonly NavItem[];
+  menu?: ReactNode;
 };
 
-export function SiteHeader({ siteName, navItems }: SiteHeaderProps) {
+export function SiteHeader({ siteName, navItems, menu }: SiteHeaderProps) {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 py-4 sm:px-6">
@@ -33,6 +35,8 @@ export function SiteHeader({ siteName, navItems }: SiteHeaderProps) {
             </Link>
           ))}
         </nav>
+
+        {menu !== undefined && <div className="hidden md:block">{menu}</div>}
 
         <details className="group relative md:hidden">
           <summary

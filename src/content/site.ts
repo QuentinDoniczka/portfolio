@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import type { SuggestionKind } from "@/lib/suggestions";
 
 export const SITE_NAME = "Ombrustudio";
 
@@ -38,11 +39,25 @@ export const ABOUT_PARAGRAPHS: readonly string[] = [
 
 export const SEARCH_COPY = {
   label: "Rechercher un projet",
-  placeholder: "Unity, .NET MAUI, C#, Docker…",
+  placeholder: "devops, unity, docker, c#…",
   submit: "Rechercher",
+  /** Spells out the gesture expected of a recruiter landing on the page: type the profile sought. */
+  invitation:
+    "Vous cherchez un profil précis ? Tapez-le : « devops », « unity », « .net », « docker »…",
+  hint: "Deux lettres suffisent, les suggestions s'affichent aussitôt et les fautes de frappe sont tolérées.",
+  noSuggestions: "Aucune suggestion — appuyez sur Entrée pour lancer la recherche.",
 };
 
-export const NO_PROJECTS_MESSAGE = "Aucun projet publié pour le moment.";
+export const SUGGESTION_KIND_LABELS: Record<SuggestionKind, string> = {
+  theme: "Thème",
+  tech: "Techno",
+  project: "Projet",
+};
+
+export const THEME_MENU_COPY = {
+  trigger: "Thèmes",
+  navLabel: "Réalisations par thème",
+};
 
 export const NO_SEARCH_RESULTS_MESSAGE = "Aucun projet ne correspond à cette recherche.";
 

@@ -1,20 +1,21 @@
 import type { MetadataRoute } from "next";
 
 import { getAllProjects } from "@/content/projects";
+import { projectHref, themeHref } from "@/lib/routes";
 import { absoluteUrl } from "@/lib/seo";
 import { SITE_LAST_MODIFIED } from "@/lib/site";
 import { THEMES } from "@/lib/taxonomy";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const themeEntries: MetadataRoute.Sitemap = THEMES.map((theme) => ({
-    url: absoluteUrl(`/tags/${theme}`),
+    url: absoluteUrl(themeHref(theme)),
     lastModified: SITE_LAST_MODIFIED,
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
   const projectEntries: MetadataRoute.Sitemap = getAllProjects().map(({ meta }) => ({
-    url: absoluteUrl(`/projects/${meta.slug}`),
+    url: absoluteUrl(projectHref(meta.slug)),
     lastModified: meta.updated,
     changeFrequency: "monthly",
     priority: 0.8,

@@ -46,6 +46,27 @@
   --container-content: 68rem;
 }
 
+/*
+ * Mouse-only affordance: a coarse pointer has no hover, and a "hover" it emulates on tap
+ * would leave a flyout half-open with no way to dismiss it.
+ */
+@custom-variant fine-pointer {
+  @media (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+
+/*
+ * Reveals the content of a *closed* <details> without touching its `open` attribute, so the
+ * mouse gets a hover flyout while the summary keeps driving the keyboard and touch paths.
+ * Browsers without ::details-content simply drop the rule and fall back to click-to-open.
+ */
+@utility details-content-visible {
+  &::details-content {
+    content-visibility: visible;
+  }
+}
+
 body {
   background: var(--bg);
   color: var(--fg);

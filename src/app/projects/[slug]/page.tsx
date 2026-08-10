@@ -8,6 +8,7 @@ import { ProjectBody } from "@/features/projects/components/project-body";
 import { THEME_COPY } from "@/content/taxonomy";
 import { OPEN_GRAPH_BASE, SITE_NAME } from "@/content/site";
 import { getProjectBySlug, getProjectSlugs } from "@/content/projects";
+import { projectHref, themeHref } from "@/lib/routes";
 import { absoluteUrl, creativeWorkJsonLd } from "@/lib/seo";
 
 // `dynamicParams` is not available under `cacheComponents` (build error) — the
@@ -31,13 +32,13 @@ export async function generateMetadata(
   return {
     title: meta.title,
     description: meta.summary,
-    alternates: { canonical: `/projects/${slug}` },
+    alternates: { canonical: projectHref(slug) },
     openGraph: {
       ...OPEN_GRAPH_BASE,
       type: "article",
       title: meta.title,
       description: meta.summary,
-      url: `/projects/${slug}`,
+      url: projectHref(slug),
     },
   };
 }
@@ -78,7 +79,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
             {meta.themes.map((theme) => (
               <li key={theme}>
                 <Link
-                  href={`/tags/${theme}`}
+                  href={themeHref(theme)}
                   className="inline-flex rounded-chip border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors duration-150 hover:border-accent"
                 >
                   {THEME_COPY[theme].label}
@@ -113,7 +114,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
         data={creativeWorkJsonLd({
           name: meta.title,
           description: meta.summary,
-          url: absoluteUrl(`/projects/${slug}`),
+          url: absoluteUrl(projectHref(slug)),
           datePublished: meta.updated,
           keywords: meta.keywords,
           authorName: SITE_NAME,

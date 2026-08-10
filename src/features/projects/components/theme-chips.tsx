@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { THEMES, type Theme } from "@/lib/taxonomy";
-import { THEME_COPY } from "@/content/taxonomy";
+import { themeHref } from "@/lib/routes";
+import type { Theme } from "@/lib/taxonomy";
+import { THEME_COPY, themesByLabel } from "@/content/taxonomy";
 import { projectCountLabel } from "@/content/site";
 import { getThemeCounts } from "@/content/projects";
 
@@ -22,14 +23,14 @@ export function ThemeChips({ activeTheme }: ThemeChipsProps) {
   return (
     <nav aria-label="Thèmes">
       <ul className="flex flex-wrap gap-2">
-        {THEMES.map((theme) => {
+        {themesByLabel().map((theme) => {
           const isActive = theme === activeTheme;
           const count = counts[theme];
 
           return (
             <li key={theme}>
               <Link
-                href={`/tags/${theme}`}
+                href={themeHref(theme)}
                 aria-current={isActive ? "page" : undefined}
                 className={`${CHIP_BASE_CLASS} ${isActive ? CHIP_ACTIVE_CLASS : CHIP_IDLE_CLASS}`}
               >

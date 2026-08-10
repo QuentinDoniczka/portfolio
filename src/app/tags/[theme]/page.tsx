@@ -8,6 +8,7 @@ import { ThemeChips } from "@/features/projects/components/theme-chips";
 import { THEME_COPY } from "@/content/taxonomy";
 import { OPEN_GRAPH_BASE, projectCountLabel } from "@/content/site";
 import { getProjectsByTheme } from "@/content/projects";
+import { themeHref } from "@/lib/routes";
 import { isTheme, THEMES, type Theme } from "@/lib/taxonomy";
 
 // `dynamicParams` is not available under `cacheComponents` (build error) — the
@@ -30,13 +31,13 @@ export async function generateMetadata(
   return {
     title: copy.heading,
     description: copy.description,
-    alternates: { canonical: `/tags/${theme}` },
+    alternates: { canonical: themeHref(theme) },
     openGraph: {
       ...OPEN_GRAPH_BASE,
       type: "website",
       title: copy.heading,
       description: copy.description,
-      url: `/tags/${theme}`,
+      url: themeHref(theme),
     },
   };
 }

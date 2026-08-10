@@ -1,38 +1,19 @@
 import type { Project, ProjectMeta } from "@/lib/taxonomy";
+import { scoreTerm } from "@/lib/fuzzy";
+import { normalizeTokens } from "@/lib/text";
 
-/** Looked up before punctuation is stripped, otherwise "c#" would collapse to "c". */
-const TERM_ALIASES: Readonly<Record<string, string>> = {
-  "c#": "csharp",
-  ".net": "dotnet",
-  "asp.net": "aspnet",
-  ef: "efcore",
-  "ci/cd": "ci",
-};
+/** A repeated `?q=` yields an array; a blank one is the same as no query at all. */
+export function firstSearchParam(
+  value: string | string[] | undefined,
+): string | undefined {
+  const first = Array.isArray(value) ? value[0] : value;
+  const trimmed = first?.trim();
 
-const DIACRITICS = /\p{Diacritic}/gu;
-const NON_ALPHANUMERIC = /[^a-z0-9]/g;
-const WHITESPACE = /\s+/;
-
-function normalizeWord(word: string): string {
-  const deaccented = word.toLowerCase().normalize("NFD").replace(DIACRITICS, "");
-
-  if (Object.hasOwn(TERM_ALIASES, deaccented)) {
-    return TERM_ALIASES[deaccented];
-  }
-
-  return deaccented.replace(NON_ALPHANUMERIC, "");
+  return trimmed !== undefined && trimmed.length > 0 ? trimmed : undefined;
 }
 
-function normalizeText(text: string): string {
-  return text
-    .split(WHITESPACE)
-    .map(normalizeWord)
-    .filter((word) => word.length > 0)
-    .join(" ");
-}
-
-function buildSearchIndex(meta: ProjectMeta): string {
-  return normalizeText(
+function buildSearchIndex(meta: ProjectMeta): readonly string[] {
+  return normalizeTokens(
     [
       meta.title,
       meta.summary,
@@ -45,9 +26,7 @@ function buildSearchIndex(meta: ProjectMeta): string {
 }
 
 function matchesQuery(meta: ProjectMeta, query: string): boolean {
-  const tokens = normalizeText(query)
-    .split(WHITESPACE)
-    .filter((token) => token.length > 0);
+  const tokens = normalizeTokens(query);
 
   if (tokens.length === 0) {
     return true;
@@ -55,7 +34,9 @@ function matchesQuery(meta: ProjectMeta, query: string): boolean {
 
   const index = buildSearchIndex(meta);
 
-  return tokens.every((token) => index.includes(token));
+  // Same tolerance as the suggestion list: a recruiter who mistyped "devpos" in the
+  // input still lands on results after pressing Enter.
+  return tokens.every((token) => index.some((word) => scoreTerm(word, token) !== null));
 }
 
 type ProjectFilters = {

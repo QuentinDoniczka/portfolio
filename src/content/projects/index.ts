@@ -26,6 +26,19 @@ export function getProjectsByTheme(theme: Theme): readonly Project[] {
   return getAllProjects().filter((project) => project.meta.themes.includes(theme));
 }
 
+/** One sort and one pass for the whole taxonomy, where `getProjectsByTheme` costs both per theme. */
+export function groupProjectsByTheme(): Record<Theme, readonly Project[]> {
+  const grouped: Record<Theme, Project[]> = { unity: [], dotnet: [], web: [], devops: [] };
+
+  for (const project of getAllProjects()) {
+    for (const theme of project.meta.themes) {
+      grouped[theme].push(project);
+    }
+  }
+
+  return grouped;
+}
+
 export function getThemeCounts(): Record<Theme, number> {
   const counts: Record<Theme, number> = { unity: 0, dotnet: 0, web: 0, devops: 0 };
 

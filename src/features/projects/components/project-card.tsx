@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { projectHref } from "@/lib/routes";
 import type { Project } from "@/lib/taxonomy";
 import { THEME_COPY } from "@/content/taxonomy";
 
@@ -36,7 +37,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h3 className="text-lg font-semibold text-foreground">
           <Link
-            href={`/projects/${meta.slug}`}
+            href={projectHref(meta.slug)}
             className="transition-colors duration-150 hover:text-accent"
           >
             {meta.title}
