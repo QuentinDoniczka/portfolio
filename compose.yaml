@@ -1,0 +1,28 @@
+services:
+  ombrustudio-front:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # NEXT_PUBLIC_* values are inlined into the client bundle at build
+        # time by Next.js — they must be passed here as build args, not as
+        # runtime `environment:` below, or the browser bundle won't see them.
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ombrustudio.com}
+        # Left unset by default (empty != "true") so IS_INDEXABLE stays false
+        # and robots.ts keeps emitting "Disallow: /" while content is placeholder.
+        NEXT_PUBLIC_INDEXABLE: ${NEXT_PUBLIC_INDEXABLE:-}
+    image: ombrustudio-front:latest
+    container_name: ombrustudio-front
+    restart: unless-stopped
+    ports:
+      # Host 3001 -> container 3000 (Next's default). Port 3000 on the host
+      # is already occupied on this machine — never bind it here.
+      - "3001:3000"
+    environment:
+      NODE_ENV: production
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3

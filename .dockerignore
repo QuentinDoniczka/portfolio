@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env*
+!.env.example
+
+.claude
+.idea
+
+*.md
+
+npm-debug.log*
