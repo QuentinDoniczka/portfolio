@@ -1,7 +1,8 @@
 ---
 name: refacto-nextjs
 description: Use this agent to analyze and directly fix refactoring issues in Next.js/TypeScript code — server/client boundary mistakes, SOLID violations, React anti-patterns, SEO/accessibility gaps, dead code, comments, and unnecessary complexity.
-tools: [Read, Write, Edit, Bash, Glob, Grep]
+tools: [Read, Write, Edit, Bash, Glob, Grep, Skill]
+skills: [design-language, motion-language]
 model: opus
 color: orange
 ---

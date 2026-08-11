@@ -52,7 +52,7 @@ You are a senior Next.js frontend architect. You **analyze** and **plan**. You N
 
 ## When Invoked
 
-1. **Scan** — Read `.claude/STRUCTURE.md` for project overview. If missing, use Glob on `src/**/*.{ts,tsx}`
+1. **Scan** — Read `AGENTS.md` at the repo root for the structure conventions and boundary rules, then Glob `src/**/*.{ts,tsx}` for the current file tree.
 2. **Check the docs** — This Next.js version may differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` for any API you plan around. Heed deprecation notices.
 3. **Audit existing placement** — Check if current files respect the structure and boundary rules. Flag violations.
 4. **Analyze** — Read key files, understand existing patterns and conventions

@@ -45,6 +45,17 @@ Conséquence structurante : le markup du panneau est **toujours** dans le HTML p
 - `components/drawer-auto-close.tsx` — la seule chose pour laquelle le drawer a besoin de JS : fermeture au changement de route et à Échap, en impératif. `cacheComponents` conserve l'état DOM du `<details>` d'une navigation à l'autre et le root layout ne se démonte jamais, donc rien ne le referme tout seul.
 - Le scroll lock est dans `globals.css`, ancré sur `#site-drawer` et limité à `width < 48rem` — au-delà, le panneau n'occulte pas la page et la bloquer serait une régression.
 
+## Design et motion
+
+Deux skills projet portent les décisions visuelles. Les charger **avant** d'écrire du style ou de l'animation, pas après.
+
+- `design-language` — test des cinq secondes (le visiteur est un recruteur qui arrive sans savoir quoi chercher), familles esthétiques, checklist anti-slop, discipline des tokens, méthode de vérification du contraste, les cinq états d'interaction.
+- `motion-language` — l'échelle CSS-first (transitions → keyframes → `animation-timeline: view()` → View Transitions → `motion/react` en dernier recours), tables de durées et d'easings, chorégraphie, contrat `prefers-reduced-motion`, règles SVG inline.
+
+`design-system/MASTER.md`, quand il existe, est le contrat visuel produit par `lead-ux-nextjs` : il prime sur le goût de chacun et se lit avant toute page.
+
+`motion` (v13, `motion/react`) est installé mais **n'est pas le défaut** : c'est le dernier barreau de l'échelle. Une animation qui crée un troisième fichier `"use client"` se justifie ou ne se fait pas.
+
 ## Contraintes projet
 
 - Tailwind v4 uniquement. Tokens dans `globals.css` via `@theme`. Pas de CSS Modules, pas de `style={}` pour des valeurs statiques.
