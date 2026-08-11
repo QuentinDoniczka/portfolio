@@ -1,4 +1,4 @@
-import type { Route } from "next";
+import type { NavItem } from "@/lib/nav";
 import type { SuggestionKind } from "@/lib/suggestions";
 
 export const SITE_NAME = "Ombrustudio";
@@ -10,15 +10,14 @@ export const SITE_DESCRIPTION =
 
 export const CONTACT_EMAIL = "contact@ombrustudio.com";
 
-type NavItem = {
-  href: Route;
-  label: string;
-};
-
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/work", label: "Réalisations" },
-  { href: "/#a-propos", label: "À propos" },
+  { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
+];
+
+export const LEGAL_LINKS: readonly NavItem[] = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/conditions-generales", label: "Conditions générales" },
 ];
 
 type SocialLink = {
@@ -44,7 +43,6 @@ export const SEARCH_COPY = {
   /** Spells out the gesture expected of a recruiter landing on the page: type the profile sought. */
   invitation:
     "Vous cherchez un profil précis ? Tapez-le : « devops », « unity », « .net », « docker »…",
-  hint: "Deux lettres suffisent, les suggestions s'affichent aussitôt et les fautes de frappe sont tolérées.",
   noSuggestions: "Aucune suggestion — appuyez sur Entrée pour lancer la recherche.",
 };
 
@@ -54,9 +52,17 @@ export const SUGGESTION_KIND_LABELS: Record<SuggestionKind, string> = {
   project: "Projet",
 };
 
-export const THEME_MENU_COPY = {
-  trigger: "Thèmes",
-  navLabel: "Réalisations par thème",
+export const LAYOUT_COPY = {
+  skipToContent: "Aller au contenu principal",
+  socialNavLabel: "Réseaux sociaux",
+  legalNavLabel: "Informations légales",
+};
+
+export const DRAWER_COPY = {
+  trigger: "Menu",
+  themesNavLabel: "Réalisations par thème",
+  pagesNavLabel: "Pages du site",
+  emptyTheme: "Bientôt",
 };
 
 export const NO_SEARCH_RESULTS_MESSAGE = "Aucun projet ne correspond à cette recherche.";

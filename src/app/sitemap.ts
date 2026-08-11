@@ -29,6 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: absoluteUrl("/a-propos"),
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
+    {
       url: absoluteUrl("/contact"),
       lastModified: SITE_LAST_MODIFIED,
       changeFrequency: "yearly",

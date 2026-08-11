@@ -47,23 +47,19 @@
 }
 
 /*
- * Mouse-only affordance: a coarse pointer has no hover, and a "hover" it emulates on tap
- * would leave a flyout half-open with no way to dismiss it.
+ * Locks body scroll while the drawer is open, but only below 48rem: there the 85vw panel
+ * occludes the page, so scrolling behind it is unreachable anyway. Above it the disclosure is
+ * deliberately non-modal — the page stays visible, clickable and scrollable. The panel is its
+ * own scroll container in both cases. Kept ID-anchored (matches a single element, not a broad
+ * descendant scan) rather than the Next.js-recommended `:root:has(...)` + React-owned `data-*`
+ * attribute, because writing that attribute would require the controlled `open` prop this design
+ * deliberately rejects (see DrawerAutoClose). `DrawerAutoClose` force-closes `#site-drawer` on
+ * every route change, so this lock cannot leak across routes. The id is `SITE_DRAWER_ID` in
+ * components/site-drawer.tsx: both sides must be edited together.
  */
-@custom-variant fine-pointer {
-  @media (hover: hover) and (pointer: fine) {
-    @slot;
-  }
-}
-
-/*
- * Reveals the content of a *closed* <details> without touching its `open` attribute, so the
- * mouse gets a hover flyout while the summary keeps driving the keyboard and touch paths.
- * Browsers without ::details-content simply drop the rule and fall back to click-to-open.
- */
-@utility details-content-visible {
-  &::details-content {
-    content-visibility: visible;
+@media (width < 48rem) {
+  body:has(#site-drawer[open]) {
+    overflow: hidden;
   }
 }
 

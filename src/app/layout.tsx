@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { IS_INDEXABLE, SITE_URL } from "@/lib/site";
 import {
   CONTACT_EMAIL,
+  DRAWER_COPY,
+  LAYOUT_COPY,
+  LEGAL_LINKS,
   NAV_ITEMS,
   OPEN_GRAPH_BASE,
   SITE_DESCRIPTION,
@@ -12,7 +15,9 @@ import {
 } from "@/content/site";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { ThemeMenu } from "@/features/projects/components/theme-menu";
+import { SiteDrawer } from "@/components/site-drawer";
+import { DrawerPagesNav } from "@/components/drawer-pages-nav";
+import { ThemeDrawerNav } from "@/features/projects/components/theme-drawer-nav";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -61,11 +66,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-chip focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-foreground"
         >
-          Aller au contenu principal
+          {LAYOUT_COPY.skipToContent}
         </a>
-        <SiteHeader siteName={SITE_NAME} navItems={NAV_ITEMS} menu={<ThemeMenu />} />
+        <SiteHeader
+          siteName={SITE_NAME}
+          drawer={
+            <SiteDrawer label={DRAWER_COPY.trigger}>
+              <ThemeDrawerNav />
+              <DrawerPagesNav label={DRAWER_COPY.pagesNavLabel} items={NAV_ITEMS} />
+            </SiteDrawer>
+          }
+        />
         {children}
-        <SiteFooter siteName={SITE_NAME} email={CONTACT_EMAIL} links={SOCIAL_LINKS} />
+        <SiteFooter
+          siteName={SITE_NAME}
+          email={CONTACT_EMAIL}
+          social={{ label: LAYOUT_COPY.socialNavLabel, links: SOCIAL_LINKS }}
+          legal={{ label: LAYOUT_COPY.legalNavLabel, links: LEGAL_LINKS }}
+        />
       </body>
     </html>
   );
