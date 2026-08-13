@@ -57,22 +57,38 @@ type HomeHeroProps = {
  * `PageMain` is not used around this: its fixed `max-w-content px-4 py-12` wrapper would clip the
  * hero to the content column, and the hero runs edge to edge for its background.
  */
+/**
+ * `h-dvh`, not `min-h-[86svh]`: the owner wants exactly one viewport and no page scroll, and
+ * `dvh` — unlike `vh` — tracks the browser chrome collapsing on mobile instead of leaving a
+ * scrolling sliver once it does.
+ *
+ * Padding is asymmetric on purpose, not aesthetic: `pb` reserves `--search-panel-max-h` (globals.css)
+ * plus a small margin, so the suggestion panel — absolutely positioned, `top-full` under the
+ * search box — always has that much real room below it before it would ever reach the section's
+ * own bottom edge. The type scale folds `dvh` into its `clamp()` alongside the existing `vw` term
+ * (`min(7.2vw, 8dvh)`) so a short-but-wide viewport (a laptop window resized flat, not just a
+ * narrow phone) shrinks the h1 too — `vw` alone never would, and at 5.5rem on a 600px-tall
+ * viewport the three-line h1 alone would already be close to the whole budget.
+ */
+const HERO_PADDING_CLASS =
+  "px-6 pt-[clamp(2rem,6dvh,4rem)] pb-[calc(var(--search-panel-max-h)+1.5rem)] sm:px-10";
+
 export function HomeHero({ search }: HomeHeroProps) {
   return (
     <section
       id={HERO_HOST_ID}
-      className="relative isolate flex min-h-[86svh] flex-col bg-hero-bg px-6 py-24 sm:px-10"
+      className={`relative isolate flex h-dvh flex-col bg-hero-bg ${HERO_PADDING_CLASS}`}
     >
       <HeroParticleField hostId={HERO_HOST_ID} />
       <div aria-hidden="true" className={HERO_EDGE_MATTE_CLASS} />
       <div aria-hidden="true" className={HERO_VEIL_CLASS} />
 
-      <div className="mx-auto flex w-full max-w-content flex-1 flex-col items-center justify-center gap-8 text-center">
+      <div className="mx-auto flex w-full max-w-content flex-1 flex-col items-center justify-center gap-[clamp(0.5rem,2.5dvh,2rem)] text-center">
         <p className="font-mono text-[0.8125rem] font-medium uppercase leading-none tracking-[0.18em] text-hero-muted">
           {SITE_NAME}
         </p>
 
-        <h1 className="max-w-[15ch] text-[clamp(2.5rem,7.2vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.035em] text-hero-fg">
+        <h1 className="max-w-[15ch] text-[clamp(2.5rem,min(7.2vw,8dvh),5.5rem)] font-semibold leading-[0.95] tracking-[-0.035em] text-hero-fg">
           {SITE_TAGLINE}
         </h1>
 

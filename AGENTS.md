@@ -16,7 +16,7 @@ Site vitrine statique. Pas de back-end, pas d'auth, pas de base de données : to
 
 | Dossier | Contenu | Règle |
 |---|---|---|
-| `src/app/` | segments App Router uniquement (`page.tsx`, `layout.tsx`, `not-found.tsx`, `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`) | Server Components. Le root layout est le **seul** point de composition où le chrome (`components/`) et le contenu métier (`features/`) se rencontrent. |
+| `src/app/` | segments App Router uniquement (`page.tsx`, `layout.tsx`, `not-found.tsx`, `robots.ts`, `sitemap.ts`, `opengraph-image.tsx`) | Server Components. Les fichiers `app/` sont les seuls points de composition où le chrome (`components/`) et le contenu métier (`features/`) se rencontrent. Le root layout compose le drawer ; le groupe de routes `(with-footer)/layout.tsx` compose le footer pour toutes les routes sauf `/` ; `not-found.tsx` compose le sien explicitement (voir Navigation). |
 | `src/components/` | chrome réutilisable, agnostique du contenu | Prop-driven. **N'importe jamais `src/content/`.** |
 | `src/content/` | données éditoriales et copy visible | Un dossier par projet sous `content/projects/`. |
 | `src/features/<domain>/` | composants et logique métier | Tout ce qui importe `@/content/projects` vit ici, pas dans `components/`. Pas d'import entre features. |
@@ -47,9 +47,20 @@ La seule surface de navigation est le drawer gauche (`components/site-drawer.tsx
 Conséquence structurante : le markup du panneau est **toujours** dans le HTML prérendu, même fermé. C'est ce qui garde chaque lien thème et projet crawlable sans JS, et ce qui garde tout le panneau hors du bundle client. Passer le drawer en composant contrôlé casserait les deux.
 
 - `features/projects/components/theme-drawer-nav.tsx` — le catalogue thèmes → projets. Un thème vide affiche « Bientôt », il n'est jamais masqué.
-- `components/drawer-pages-nav.tsx` — les pages du site, sous le catalogue.
+- `components/drawer-pages-nav.tsx` — rendu deux fois par le root layout : une fois avec `NAV_ITEMS` (les pages du site), une fois avec `LEGAL_LINKS` (mentions légales, conditions générales), chacune sous son propre `<nav aria-label>`. C'est le seul chemin vers les pages légales depuis `/`, qui n'a pas de footer — voir Page d'accueil.
 - `components/drawer-auto-close.tsx` — la seule chose pour laquelle le drawer a besoin de JS : fermeture au changement de route et à Échap, en impératif. `cacheComponents` conserve l'état DOM du `<details>` d'une navigation à l'autre et le root layout ne se démonte jamais, donc rien ne le referme tout seul.
 - Le scroll lock est dans `globals.css`, ancré sur `#site-drawer` et limité à `width < 48rem` — au-delà, le panneau n'occulte pas la page et la bloquer serait une régression.
+
+## Page d'accueil
+
+`/` est un écran unique, sans scroll de page : la décision du propriétaire. `src/app/page.tsx` ne rend que `HomeHero` (`h-dvh`, pas `min-h-svh`) et le JSON-LD `Organization`. Tout ce qui suivait — thèmes, grille de projets, contact — est supprimé, pas masqué ; le contenu se rejoint par la recherche du hero ou par le drawer.
+
+Conséquences structurantes :
+
+- **`SiteFooter` n'est plus global.** Il est composé par `src/app/(with-footer)/layout.tsx`, qui enveloppe toutes les routes sauf `/` (un groupe de routes ne change aucune URL). `not-found.tsx` reste directement sous `app/` — c'est la seule position où Next.js le résout comme fallback global d'URL non matchée — et compose donc son propre `<SiteFooter>` plutôt que d'en hériter.
+- **`--search-panel-max-h`** (`globals.css`) est le seul nombre qui borne le panneau de suggestions (`components/search-box.tsx`, `max-h-(--search-panel-max-h)` + son propre scroll interne) ET la réserve basse du hero (`pb-[calc(var(--search-panel-max-h)+1.5rem)]`). Les deux lisent la même valeur : elles ne peuvent pas diverger. Ne jamais redonner un `max-height` littéral à l'un sans l'autre.
+- Le hero ne recentre plus le bloc de copy à égale distance du haut et du bas : le padding bas est volontairement plus grand que le haut pour garantir cette réserve, à toutes les hauteurs de viewport. Le type scale du `h1` mêle `vw` et `dvh` dans son `clamp()` (`min(7.2vw,8dvh)`) pour rétrécir aussi sur un viewport large mais court, pas seulement étroit.
+- Ne jamais remettre `overflow-hidden` sur la `<section>` du hero : ça referait exactement le bug que ce mécanisme corrige (des rangées de suggestions rendues mais inatteignables).
 
 ## Design et motion
 

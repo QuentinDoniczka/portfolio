@@ -19,6 +19,15 @@
    * the panel's own width and the trigger's travel distance when it moves to the panel edge. */
   --drawer-w: min(20rem, 85vw);
 
+  /**
+   * The bound a search suggestion panel (components/search-box.tsx) is allowed to grow to
+   * before it scrolls internally, capped as a share of the CURRENT viewport (`dvh`, not `vh`)
+   * so a short window shrinks it instead of letting it run off-screen. The home hero
+   * (features/home/components/home-hero.tsx) reads this same value to reserve that much room
+   * below the search box: the two cannot drift out of sync because both read one number.
+   */
+  --search-panel-max-h: clamp(8rem, 26dvh, 20rem);
+
   /*
    * Hero-on-canvas copy colours. The home hero (src/features/home/components/home-hero.tsx)
    * paints an opaque black band at every theme, so hero text cannot read from --fg/--muted

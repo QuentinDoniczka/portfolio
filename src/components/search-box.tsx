@@ -18,8 +18,16 @@ const NO_ACTIVE_OPTION = -1;
 const OPTION_BASE_CLASS =
   "flex cursor-pointer items-center justify-between gap-3 rounded-chip px-3 py-2 text-sm";
 
+/**
+ * The list is unbounded in item count (the catalogue can grow past MAX_SUGGESTIONS later), and
+ * this component is mounted on a page that cannot itself grow (the home hero is `h-dvh`, exactly
+ * one viewport, no page scroll) as well as on pages that can. `max-h-(--search-panel-max-h)` +
+ * its own `overflow-y-auto` makes the panel self-contained everywhere: it never asks the document
+ * for space, it scrolls its own rows once they exceed the shared bound declared in globals.css —
+ * the same bound the home hero reserves room for below the search box.
+ */
 const PANEL_CLASS =
-  "absolute left-0 top-full z-10 mt-1 w-full rounded-card border border-border bg-surface p-1 text-left shadow-sm";
+  "absolute left-0 top-full z-10 mt-1 max-h-(--search-panel-max-h) w-full overflow-y-auto rounded-card border border-border bg-surface p-1 text-left shadow-sm";
 
 /** Every string reaches the client as a prop: no content module is pulled into the bundle. */
 export type SearchBoxCopy = {
