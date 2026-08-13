@@ -6,7 +6,7 @@ import { THEME_COPY, themesByLabel } from "@/content/taxonomy";
 import { themeHref, projectHref } from "@/lib/routes";
 
 const THEME_LINK_CLASS =
-  "flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:text-accent";
+  "flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors duration-(--duration-quick) ease-standard hover:text-accent";
 
 export function ThemeDrawerNav() {
   const projectsByTheme = groupProjectsByTheme();

@@ -80,7 +80,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
               <li key={theme}>
                 <Link
                   href={themeHref(theme)}
-                  className="inline-flex rounded-chip border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors duration-150 hover:border-accent"
+                  className="inline-flex rounded-chip border border-border bg-surface px-3 py-1 text-sm text-foreground transition-colors duration-(--duration-quick) ease-standard hover:border-accent"
                 >
                   {THEME_COPY[theme].label}
                 </Link>

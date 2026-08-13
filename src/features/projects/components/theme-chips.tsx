@@ -6,7 +6,7 @@ import { projectCountLabel } from "@/content/site";
 import { getThemeCounts } from "@/content/projects";
 
 const CHIP_BASE_CLASS =
-  "inline-flex min-h-11 items-center gap-1 rounded-chip px-4 py-1 text-sm transition-colors duration-150";
+  "inline-flex min-h-11 items-center gap-1 rounded-chip px-4 py-1 text-sm transition-colors duration-(--duration-quick) ease-standard";
 
 const CHIP_ACTIVE_CLASS = "border border-accent bg-accent font-semibold text-accent-foreground";
 

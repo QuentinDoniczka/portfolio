@@ -11,6 +11,7 @@ export const SITE_DESCRIPTION =
 export const CONTACT_EMAIL = "contact@ombrustudio.com";
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/", label: "Accueil" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ];
@@ -38,7 +39,7 @@ export const ABOUT_PARAGRAPHS: readonly string[] = [
 
 export const SEARCH_COPY = {
   label: "Rechercher un projet",
-  placeholder: "devops, unity, docker, c#…",
+  placeholder: "unity",
   submit: "Rechercher",
   /** Spells out the gesture expected of a recruiter landing on the page: type the profile sought. */
   invitation:
