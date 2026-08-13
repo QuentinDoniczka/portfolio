@@ -11,35 +11,35 @@ import { useEffect, useRef } from "react";
  *
  * This layer is decorative and additive: the hero is already a finished black band with legible
  * copy without it (--hero-bg in globals.css). Remove this element from the DOM and the page is
- * plain, never broken — which is what lets the mount gate, the governor and any missing 2D
- * context be silent no-ops rather than failure states.
+ * plain, never broken — which is what lets the mount gate and any missing 2D context be silent
+ * no-ops rather than failure states.
  *
  * The host is addressed by `hostId`, not by `parentElement`: it owns the pointer listeners, the
- * intersection test and the coordinate origin, so wrapping this canvas in a layout <div> must not
- * be able to silently detach all three. The canvas still fills the host as an `absolute inset-0`
- * child, so the host must be the canvas's positioned ancestor and stay inert itself.
+ * intersection test, the coordinate origin AND the measured box, so wrapping this canvas in a
+ * layout <div> must not be able to silently detach any of them. The canvas fills the host as an
+ * absolutely positioned child, so the host must be the canvas's positioned ancestor and stay
+ * inert itself.
+ *
+ * ONE RULE HOLDS THIS FILE TOGETHER: the canvas is never an input to its own size. A <canvas> is
+ * a replaced element — with `width: auto`, CSS resolves its used width from its intrinsic size
+ * (the `width`/`height` content attributes) and IGNORES the over-constrained `right`/`bottom`, so
+ * `inset-0` alone does not stretch it the way it stretches a <div>. Feeding its own observed box
+ * back into those attributes multiplied it by the device ratio on every notification: a
+ * self-amplifying loop that reached a 33 554 432 px document. Hence `size-full` on the element,
+ * and the host — never the canvas — as the thing measured and observed.
  */
 
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
-const COMPACT_QUERY = "(width < 48rem)";
 
 /**
  * Reference density: one particle per 9000 CSS px². Kept, then clamped — the link pass is O(n²),
  * so density and cost are not linear. 1920x800 uncapped gives 170 particles / 14 400 pair tests;
  * a 2560-wide hero would give 300 / 45 000. PARTICLE_CAP holds the worst case at 180 particles,
- * 16 110 pair tests and ~900 stroked segments per frame, whatever the display.
+ * 16 110 pair tests and ~900 stroked segments per frame, whatever the display. Small viewports
+ * need no second cap: the same density on a 390x700 hero already lands on ~30 particles.
  */
 const PARTICLE_AREA = 9000;
 const PARTICLE_CAP = 180;
-/**
- * Below 48rem the same density lands on a phone GPU with a hero barely a third of the area, so
- * the pair count per painted pixel doubles for a field nobody can spread out. Pointer repulsion
- * still runs there — a touch drag emits `pointermove` — it is the budget that halves, not the
- * interaction.
- */
-const PARTICLE_CAP_COMPACT = 70;
-/** The governor's single degradation step never goes under this. */
-const PARTICLE_CAP_FLOOR = 40;
 
 const PARTICLE_SIZE_MIN = 1;
 const PARTICLE_SIZE_SPAN = 2;
@@ -65,26 +65,16 @@ const POINTER_RADIUS_SQ = POINTER_RADIUS * POINTER_RADIUS;
 const POINTER_PUSH = 300;
 
 const MAX_DPR = 2;
+/**
+ * Backstop, not the fix — the fix is that the host is what gets measured and observed. This only
+ * guarantees that a future regression of the runaway shape degrades into a canvas that looks
+ * wrong, instead of a document scrolling for tens of millions of pixels. 8192 is the texture side
+ * most GPUs stop at, and a 4K-wide hero at DPR 2 needs 7680, so it never binds in practice.
+ */
+const MAX_BACKING_SIDE = 8192;
 const TAU = Math.PI * 2;
 /** A stalled frame must not poison the integration: cap the step the physics sees. */
 const MAX_STEP_S = 0.1;
-
-/** Frames skipped before sampling: first paint, JIT and font swap are not representative. */
-const GOVERNOR_WARMUP_FRAMES = 20;
-/** Odd, so `sort()[length >> 1]` is a true median rather than a lower mid-point. */
-const GOVERNOR_SAMPLE = 61;
-/**
- * Budget for THIS LAYER'S WORK, not for the frame interval. Sampling `now - last` measures how
- * often rAF fires, which a 30Hz panel, Low Power Mode, a throttled compositor, an occluded
- * window or a remote session all cap independently of us — a median near 33ms would then retire
- * a field that costs nothing, permanently, on hardware that is not struggling. Timing `draw`
- * itself asks the only question the governor can act on: is our own cost the problem? 8ms leaves
- * the rest of a 16.7ms frame to the compositor and to everything else on the page.
- */
-const GOVERNOR_BUDGET_MS = 8;
-/** Cutting density by root 2 halves the particles and quarters the pair tests — the dominant
- *  cost. Cutting DPR would remove zero pair tests: this family is stroke-bound, not fill-bound. */
-const DENSITY_CUT = Math.SQRT2;
 
 type Rgb = readonly [number, number, number];
 
@@ -189,27 +179,14 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
     };
 
     applyPalette();
-
-    // Unmask BEFORE measuring: an element in `display: none` reports a 0x0 rect, and sizing the
-    // drawing buffer from it gives a permanently blank canvas.
     canvas.hidden = false;
 
-    const compactQuery = window.matchMedia(COMPACT_QUERY);
     const particles: Particle[] = [];
     const pointer = { x: 0, y: 0, active: false };
     const origin = { x: 0, y: 0 };
 
     let width = 0;
     let height = 0;
-    let degraded = false;
-
-    /** Derived, never stored: a session degraded on a wide viewport must still drop to the
-     *  compact budget when the window narrows, and vice versa. */
-    const currentCap = () => {
-      const base = compactQuery.matches ? PARTICLE_CAP_COMPACT : PARTICLE_CAP;
-
-      return degraded ? Math.max(Math.round(base / DENSITY_CUT), PARTICLE_CAP_FLOOR) : base;
-    };
 
     const spawn = (): Particle => ({
       x: Math.random() * width,
@@ -240,13 +217,17 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
     };
 
     /**
-     * The pointer origin, in DOCUMENT coordinates. Pairing a cached `rect.left` with
-     * `event.clientX` is wrong by exactly the scroll offset, and invisible until someone scrolls
-     * before moving the mouse. A resize is not the only thing that moves the hero, so this is
-     * refreshed on every re-entry as well.
+     * THE HOST'S box, in DOCUMENT coordinates. The canvas fills it exactly (`absolute inset-0
+     * size-full` over a padding-box that starts at the host's border edge), so the host answers
+     * both questions — where the pointer origin is and how big to draw — without the canvas ever
+     * appearing on the right-hand side of its own sizing.
+     *
+     * Pairing a cached `rect.left` with `event.clientX` is wrong by exactly the scroll offset, and
+     * invisible until someone scrolls before moving the mouse. A resize is not the only thing that
+     * moves the hero, so this is refreshed on every re-entry as well.
      */
     const readOrigin = (): DOMRect => {
-      const rect = canvas.getBoundingClientRect();
+      const rect = host.getBoundingClientRect();
 
       origin.x = rect.left + window.scrollX;
       origin.y = rect.top + window.scrollY;
@@ -258,19 +239,25 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
      * One coordinate space throughout: CSS px. The backing store is the only thing that carries
      * the device ratio, applied with `setTransform` — `ctx.scale` multiplies the existing matrix
      * and draws everything at 4x after two resizes.
+     *
+     * `width`/`height` are derived back from the CLAMPED backing store, so physics, clearRect and
+     * paint can never disagree about how big the field is.
      */
     const measure = () => {
       const rect = readOrigin();
 
-      width = rect.width;
-      height = rect.height;
-
       const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const backingWidth = Math.min(Math.round(rect.width * dpr), MAX_BACKING_SIDE);
+      const backingHeight = Math.min(Math.round(rect.height * dpr), MAX_BACKING_SIDE);
+
+      width = backingWidth / dpr;
+      height = backingHeight / dpr;
+
+      canvas.width = backingWidth;
+      canvas.height = backingHeight;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      reconcile(Math.min(Math.round((width * height) / PARTICLE_AREA), currentCap()));
+      reconcile(Math.min(Math.round((width * height) / PARTICLE_AREA), PARTICLE_CAP));
     };
 
     measure();
@@ -373,12 +360,17 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
     let loopFrame = 0;
     let revealFrame = 0;
     let last = 0;
-    let frames = 0;
     let running = false;
     let onScreen = false;
-    let settled = false;
-    let retired = false;
-    const samples: number[] = [];
+
+    const frame = (now: number) => {
+      const elapsed = now - last;
+      last = now;
+
+      draw(Math.min(elapsed / 1000, MAX_STEP_S));
+
+      loopFrame = requestAnimationFrame(frame);
+    };
 
     const stop = () => {
       if (!running) {
@@ -390,70 +382,14 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
     };
 
     const start = () => {
-      if (running || retired || !onScreen || document.hidden) {
+      if (running || !onScreen || document.hidden) {
         return;
       }
 
       running = true;
       last = performance.now();
-      // A resume is not a measurement: a pause always costs one long frame.
-      frames = 0;
-      samples.length = 0;
       loopFrame = requestAnimationFrame(frame);
     };
-
-    const hide = () => {
-      canvas.hidden = true;
-    };
-
-    /** Terminal, deliberate, and never reached by a single slow frame — see the governor below.
-     *  `transitionend` rather than a mirrored timeout: --duration-page collapses to 1ms under
-     *  `prefers-reduced-motion`, and a hardcoded 450ms would then hold a fully transparent canvas
-     *  in the layout for 449ms of nothing. */
-    const retire = () => {
-      if (retired) {
-        return;
-      }
-
-      stop();
-      retired = true;
-      canvas.addEventListener("transitionend", hide, { once: true });
-      canvas.style.opacity = "0";
-    };
-
-    function frame(now: number) {
-      const elapsed = now - last;
-      last = now;
-
-      const startedAt = performance.now();
-      draw(Math.min(elapsed / 1000, MAX_STEP_S));
-      const cost = performance.now() - startedAt;
-
-      frames += 1;
-
-      if (!settled && frames > GOVERNOR_WARMUP_FRAMES) {
-        samples.push(cost);
-
-        if (samples.length >= GOVERNOR_SAMPLE) {
-          // Median, not mean: one stalled frame (a tab switch, a dev-server rebuild) must not
-          // decide anything. It also takes a second failing window to retire, never the first.
-          const median = [...samples].sort((a, b) => a - b)[samples.length >> 1];
-          samples.length = 0;
-
-          if (median <= GOVERNOR_BUDGET_MS) {
-            settled = true;
-          } else if (!degraded) {
-            degraded = true;
-            measure();
-          } else {
-            retire();
-            return;
-          }
-        }
-      }
-
-      loopFrame = requestAnimationFrame(frame);
-    }
 
     const onPointerMove = (event: PointerEvent) => {
       pointer.x = event.pageX - origin.x;
@@ -468,8 +404,12 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
     host.addEventListener("pointermove", onPointerMove, { passive: true });
     host.addEventListener("pointerleave", onPointerLeave, { passive: true });
 
+    // THE HOST, never the canvas. `measure()` writes the canvas's `width`/`height` attributes,
+    // which are exactly what drives a replaced element's layout size — observing the canvas here
+    // closes that circle and the box grows by `dpr` on every notification until the document is
+    // tens of millions of pixels tall.
     const sizeObserver = new ResizeObserver(measure);
-    sizeObserver.observe(canvas);
+    sizeObserver.observe(host);
 
     const screenObserver = new IntersectionObserver((entries) => {
       onScreen = entries.some((entry) => entry.isIntersecting);
@@ -494,19 +434,15 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
       }
     };
 
-    const onCompactChange = () => {
-      measure();
-    };
-
     const reduceQuery = window.matchMedia(REDUCE_QUERY);
     const onReduceChange = () => {
       if (reduceQuery.matches) {
-        retire();
+        stop();
+        canvas.hidden = true;
       }
     };
 
     document.addEventListener("visibilitychange", onDocumentVisibility);
-    compactQuery.addEventListener("change", onCompactChange);
     reduceQuery.addEventListener("change", onReduceChange);
 
     revealFrame = requestAnimationFrame(() => {
@@ -520,11 +456,9 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
       stop();
       cancelAnimationFrame(revealFrame);
 
-      canvas.removeEventListener("transitionend", hide);
       host.removeEventListener("pointermove", onPointerMove);
       host.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onDocumentVisibility);
-      compactQuery.removeEventListener("change", onCompactChange);
       reduceQuery.removeEventListener("change", onReduceChange);
 
       sizeObserver.disconnect();
@@ -545,7 +479,10 @@ export function HeroParticleField({ hostId }: HeroParticleFieldProps) {
       ref={canvasRef}
       hidden
       aria-hidden="true"
-      className="hero-fx pointer-events-none absolute inset-0 -z-20 opacity-0 transition-opacity duration-(--duration-page) ease-standard"
+      // `size-full` is load-bearing, not redundant with `inset-0`: a replaced element resolves its
+      // used size from its intrinsic `width`/`height` attributes and drops the over-constrained
+      // `right`/`bottom`. Without it the canvas renders at its 300x150 default, whatever the insets.
+      className="hero-fx pointer-events-none absolute inset-0 -z-20 size-full opacity-0 transition-opacity duration-(--duration-page) ease-standard"
     />
   );
 }

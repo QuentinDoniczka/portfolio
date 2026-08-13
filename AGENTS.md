@@ -36,7 +36,7 @@ Le projet ne contient que **trois** fichiers `"use client"` :
 
 - `components/search-box.tsx` — la liste de suggestions.
 - `components/drawer-auto-close.tsx` — la fermeture impérative du drawer.
-- `components/hero-particle-field.tsx` — le champ de particules canvas2D du hero d'accueil, barreau 6 de l'échelle motion. Une boucle `rAF` sur un `<canvas>` est un *champ* échantillonné chaque frame : aucun barreau CSS ne l'exprime. Le fichier n'a ni état React ni rendu : un `useRef`, un effet impératif, un teardown. Il est **additif** — le hero est fini sans lui (`--hero-bg` sert le fond noir en HTML prérendu), donc le portail se dégrade en silence sous `prefers-reduced-motion`, sans JS, sans contexte 2D, ou quand son gouverneur le retire.
+- `components/hero-particle-field.tsx` — le champ de particules canvas2D du hero d'accueil, barreau 6 de l'échelle motion. Une boucle `rAF` sur un `<canvas>` est un *champ* échantillonné chaque frame : aucun barreau CSS ne l'exprime. Le fichier n'a ni état React ni rendu : un `useRef`, un effet impératif, un teardown. Il est **additif** — le hero est fini sans lui (`--hero-bg` sert le fond noir en HTML prérendu), donc le portail se dégrade en silence sous `prefers-reduced-motion`, sans JS ou sans contexte 2D. Le `<canvas>` est un élément remplacé : il se dimensionne par ses attributs `width`/`height`, pas par `inset-0`. D'où `size-full` sur l'élément, et le **host** — jamais le canvas — comme seule chose mesurée et observée. Refermer cette boucle a déjà produit un document de 33 millions de pixels de haut.
 
 En ajouter un quatrième doit être une décision consciente, pas un réflexe.
 
