@@ -1,0 +1,12 @@
+/**
+ * A route group does not escape the root layout: `(labs)/layout.tsx` is
+ * nested inside `src/app/layout.tsx`, so `SiteHeader` and `SiteFooter` would
+ * still render on every lab variant. They are direct children of `<body>`
+ * (see `src/app/layout.tsx`), so this rule reaches them without touching
+ * their code. `[data-lab]` is the contract: every variant wrapper must carry
+ * it to trigger this masking.
+ */
+body:has([data-lab]) > header,
+body:has([data-lab]) > footer {
+  display: none;
+}

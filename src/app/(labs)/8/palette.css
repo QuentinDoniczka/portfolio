@@ -1,0 +1,431 @@
+/*
+ * Lab 8 - Champ de bruit a domaine deforme. Corps herite de /4 (Cinematic Dark).
+ * Palette claire = tirage argentique pousse : papier creme, encre dense, crete sepia.
+ * ENVELOPPE : aucun pixel de l'effet ne sort de [L(--fx-floor), L(--fx-peak)].
+ * Chaque --fx-*-rgb est le miroir EXACT du hex de la ligne precedente, en trois flottants
+ * 0-1 separes par des espaces. Le shader fait .trim().split(/\s+/).map(Number) : pas de
+ * parseur, pas de color-mix(), pas de oklch(), pas de any.
+ * Toute modification d'un hex --fx-* DOIT modifier son triplet dans le meme commit.
+ */
+.lab-8 {
+  --bg: #f8f6f2;
+  --surface: #e5e0d5;
+  --border: #78757e;
+  --fg: #16151a;
+  --muted: #55525b;
+  --accent: #8c4a12;
+  --accent-fg: #ffffff;
+  --focus: #8c4a12;
+
+  /* --- Enveloppe de l'effet. Locaux de variante, hors des huit tokens semantiques. --- */
+  --fx-floor: #cdc5b4; /* creux du champ - gris chaud de papier */
+  --fx-floor-rgb: 0.804 0.773 0.706;
+  --fx-peak: #fdfcf9; /* crete du champ - blanc de papier */
+  --fx-peak-rgb: 0.992 0.988 0.976;
+  --fx-crest: #e8cda6; /* teinte d'accent en haut de rampe, DANS l'enveloppe */
+  --fx-crest-rgb: 0.910 0.804 0.651;
+  --fx-bg-rgb: 0.973 0.965 0.949; /* miroir de --bg, cible du mix de bord */
+
+  /* Voile de lisibilite. Plat, jamais un degrade : c'est ce qui rend le §3 mesurable. */
+  --fx-scrim: color-mix(in srgb, var(--bg) 92%, transparent);
+
+  /* Rayon de la matte de bord, partage par le CSS et le shader. */
+  --fx-edge: 6rem;
+
+  /*
+   * Local a /8, absent de 8.md : largeur du garde-fou du drawer ouvert (voir
+   * [data-fx-drawer-guard] plus bas). DOIT suivre exactement la largeur du panneau
+   * (lab8-drawer.tsx : `w-[min(86vw,21rem)] md:w-96`) plus 2rem de marge, jamais une
+   * constante desktop appliquee partout : sur un viewport de 375px le panneau ne fait que
+   * ~20rem, et un garde-fou fixe a 26rem deborderait de l'ecran entier, effacant la couche
+   * serveur (ce que le mobile voit reellement, §6.11) chaque fois que le drawer s'ouvre.
+   * `min(86vw,21rem) + 2rem = min(86vw + 2rem, 23rem)` en dessous de 48rem (identite
+   * algebrique : min(a,b)+c = min(a+c,b+c)) ; le palier `md:w-96` fixe le panneau a 24rem
+   * a partir de 48rem, d'ou l'override plus bas sur le meme seuil.
+   */
+  --fx-edge-open: min(calc(86vw + 2rem), 23rem);
+
+  --duration-quick: 160ms; /* hover, focus, press */
+  --duration-base: 240ms; /* rangee de theme, panneau projet */
+  --duration-slow: 380ms; /* ouverture du drawer */
+  --duration-fx-fade: 400ms; /* apparition du canvas, et sa sortie si le gouverneur coupe */
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Meme seuil que `md:w-96` sur le panneau (lab8-drawer.tsx) : au-dela le panneau n'est plus
+   fonction du viewport, il est fixe a 24rem, donc le garde-fou l'est aussi (24rem + 2rem). */
+@media (min-width: 48rem) {
+  .lab-8 {
+    --fx-edge-open: 26rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .lab-8 {
+    --bg: #0b0b0f; /* jamais #000000 : un champ a besoin de marge sous le noir */
+    --surface: #202029;
+    --border: #7d7d8b;
+    --fg: #f4f1eb; /* blanc d'os, tire chaud - pas #ffffff */
+    --muted: #a8a5ae;
+    --accent: #f0a35c; /* ambre tungstene */
+    --accent-fg: #1a1005;
+    --focus: #f0a35c;
+
+    --fx-floor: #08080c; /* creux - sous --bg : le champ se creuse dans la page */
+    --fx-floor-rgb: 0.031 0.031 0.047;
+    --fx-peak: #4a3d34; /* crete - graphite chaud */
+    --fx-peak-rgb: 0.290 0.239 0.204;
+    --fx-crest: #543a19; /* braise ambree, L = 0.0498 <= L(peak) = 0.0504 */
+    --fx-crest-rgb: 0.329 0.227 0.098;
+    --fx-bg-rgb: 0.043 0.043 0.059;
+  }
+}
+
+/* ---- Barreau 2 - ouverture du drawer (passe 1). Nom renomme lab8- : l'App Router garde la
+   feuille d'une route deja visitee pendant une navigation client, et /4 declare deja
+   lab4-drawer-open sur la meme session. Pas d'animation de fermeture : un <details> natif
+   retire son contenu du flux instantanement, assume (cf. 4.md). ---- */
+@keyframes lab8-drawer-open {
+  from {
+    translate: -1rem 0;
+    opacity: 0.85;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+.lab-8 details[open] > .panel {
+  animation: lab8-drawer-open var(--duration-slow) var(--ease-cine);
+}
+
+/* ---- Couche serveur de l'effet (passe 1), §6.1. C'est la page qu'on livre a mobile,
+   `reduce`, JS coupe, crawlers et machines sans WebGL2 : elle doit se lire comme un plateau
+   fini, jamais comme un trou en attente d'etre rempli. Les deux div qui la portent
+   (`[data-fx-ground]`, `[data-fx-grain]`) sont sans classe dans page.tsx : leur geometrie est
+   entierement decrite ici, cf. lab8-hero-field.tsx. ---- */
+
+@keyframes lab8-grain-drift-a {
+  from {
+    translate: -2rem 0;
+  }
+  to {
+    translate: 2rem 0;
+  }
+}
+
+@keyframes lab8-grain-drift-b {
+  from {
+    translate: 0 1.25rem;
+  }
+  to {
+    translate: 0 -1.25rem;
+  }
+}
+
+/* Enveloppe -z-20, debordant sur les quatre cotes. La matte de bord (§2.4) est ce qui fait
+   flotter le champ dans son cadre au lieu de le coller au rectangle du hero, et son
+   `overflow: hidden` masque le debord de 8rem des deux calques de grain : la derive de
+   +/-2rem et +/-1.25rem ne revele donc jamais leur propre bord. */
+.lab-8 [data-fx-field] {
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image:
+    linear-gradient(to right, transparent, #000 var(--fx-edge), #000 calc(100% - var(--fx-edge)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--fx-edge), #000 calc(100% - var(--fx-edge)), transparent);
+  mask-composite: intersect;
+}
+
+/* a. La lampe. Meme geometrie que le key light de /4 : le champ est plus clair au-dessus du
+   h1 et retombe avant le champ de recherche. */
+.lab-8 [data-fx-ground] {
+  position: absolute;
+  inset: 0;
+  background-color: var(--fx-floor);
+  background-image:
+    radial-gradient(
+      ellipse 90% 70% at 50% 34%,
+      color-mix(in srgb, var(--fx-peak) 100%, transparent) 0%,
+      color-mix(in srgb, var(--fx-peak) 55%, transparent) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 45% at 50% 30%,
+      color-mix(in srgb, var(--fx-crest) 62%, transparent) 0%,
+      transparent 60%
+    );
+}
+
+/* b. Le relief. Deux calques, chacun trois radial-gradient sur des paires de nombres
+   premiers (419/337, 613/487, 977/761) : le plus petit commun multiple des periodes depasse
+   largement tout viewport, la repetition ne se voit jamais. Le second calque reprend la
+   meme recette avec des positions decalees et des tailles echangees. */
+.lab-8 [data-fx-grain="a"] {
+  position: absolute;
+  inset: -8rem;
+  background-image:
+    radial-gradient(circle at 30% 28%, color-mix(in srgb, var(--fx-peak) 34%, transparent) 0, transparent 55%),
+    radial-gradient(circle at 72% 66%, color-mix(in srgb, var(--fx-crest) 26%, transparent) 0, transparent 48%),
+    radial-gradient(circle at 48% 82%, color-mix(in srgb, var(--fx-peak) 20%, transparent) 0, transparent 62%);
+  background-size:
+    419px 337px,
+    613px 487px,
+    977px 761px;
+  animation: lab8-grain-drift-a 97s linear infinite alternate;
+}
+
+.lab-8 [data-fx-grain="b"] {
+  position: absolute;
+  inset: -8rem;
+  background-image:
+    radial-gradient(circle at 66% 24%, color-mix(in srgb, var(--fx-crest) 26%, transparent) 0, transparent 48%),
+    radial-gradient(circle at 22% 70%, color-mix(in srgb, var(--fx-peak) 20%, transparent) 0, transparent 62%),
+    radial-gradient(circle at 80% 84%, color-mix(in srgb, var(--fx-peak) 34%, transparent) 0, transparent 55%);
+  background-size:
+    487px 613px,
+    761px 977px,
+    337px 419px;
+  animation: lab8-grain-drift-b 61s linear infinite alternate;
+}
+
+/* Quand le shader est vivant, la feuille cliente pose `data-fx-live` sur la <section> du
+   hero : la derive s'arrete, l'animer serait du travail gratuit sous un canvas opaque. Un
+   attribut, une regle CSS, zero JS supplementaire. Si le gouverneur coupe le canvas,
+   l'attribut est retire et la derive repart. */
+.lab-8 [data-fx-live] [data-fx-grain] {
+  animation-play-state: paused;
+}
+
+/*
+ * Voile de lisibilite. Deviation de 8.md §2.3, corrigee apres un defaut trouve sur /11 et
+ * remontee par le lead : une bande dimensionnee sur la hauteur intrinseque du bloc de copy
+ * ne couvre pas ce qui pop au-dessus du flux normal a cote de ce bloc - la liste de
+ * suggestions de `SearchBox` (jusqu'a ~300px, `position: absolute`, donc hors du calcul de
+ * hauteur du parent) en est l'exemple exact. Le voile couvre maintenant EXACTEMENT le meme
+ * rect que la couche FX (`[data-fx-field]`, `inset: 0` sur la meme `<section>`) : tout ce
+ * qui peut apparaitre n'importe ou dans le hero, aujourd'hui ou plus tard, retombe sur le
+ * composite mesure au §3.1, jamais sur le champ brut. Le bloc de copy reste centre dedans
+ * par construction : les deux partagent le meme parent `relative isolate`.
+ */
+.lab-8 [data-fx-scrim] {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: var(--fx-scrim);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+/*
+ * Garde-fou du drawer ouvert. Absent de 8.md, ajoute pour la meme classe de defaut que
+ * ci-dessus, sur un point que le voile ne peut pas couvrir : le panneau du drawer est
+ * `fixed inset-y-0`, sa bordure droite traverse donc TOUTE la hauteur du viewport, y compris
+ * les 8% du haut et du bas ou le voile s'estompe lui-meme vers la transparence (§2.3). A cet
+ * endroit precis, `--border` contre le champ brut mesure 2.58-2.64:1 (§3.2), sous le seuil
+ * de 3:1. Plutot qu'elargir la matte de bord de 6rem (symetrique, decorative, cf. §2.4) au
+ * risque de casser sa lecture "flotte dans son cadre" en permanence, ce garde-fou est une
+ * bande opaque separee, `--bg` plein, posee au-dessus de la couche serveur ET du futur canvas
+ * (z-index entre le voile et le contenu) mais sous le panneau, et seulement visible tant que
+ * le drawer est ouvert : elle ne coute rien a l'etat par defaut et n'entame pas l'esthetique
+ * du champ le reste du temps. `:has()` deja utilise par globals.css et le bloc E ci-dessous :
+ * aucune capacite nouvelle requise du navigateur.
+ */
+.lab-8 [data-fx-drawer-guard] {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: -5;
+  width: 0;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.lab-8:has(#lab-8-drawer[open]) [data-fx-drawer-guard] {
+  width: var(--fx-edge-open);
+}
+
+/* ---- Bloc C - couche motion (passe 2). Inventaire exhaustif au §8 : tout ce qui n'y est pas
+   est interdit dans /8. Barreau 1 pour le canvas, barreau 3 pour le scroll ; pas de barreau 5,
+   `motion/react` n'est ni necessaire ni autorise dans les labs.
+
+   Regle de repli du barreau 3, ecrite telle quelle : l'etat INITIAL va dans
+   @supports (animation-timeline: view()), l'etat FINAL est le defaut hors du @supports. Un
+   navigateur sans animation-timeline, un crawler ou JS coupe voient donc la page entierement
+   rendue, jamais un opacity: 0 survivant. `both` est obligatoire, sinon le retour en arriere au
+   scroll fait claquer l'element. `animation-duration` est ignore sur une timeline de scroll : il
+   n'est jamais ecrit.
+
+   Tous les noms sont prefixes lab8- : un nom de @keyframes est global au document et l'App Router
+   garde la feuille d'une route deja visitee pendant une navigation client, donc `reveal` nu
+   entrerait en collision avec le lab4-reveal de /4 dans la meme session.
+
+   Porte depuis 4/palette.css MOINS lab4-drift et [data-parallax] (§7.1 : la parallaxe est
+   supprimee - faire glisser la couche serveur au scroll pendant que le canvas reste fixe
+   produirait un decalage visible au moment ou le gouverneur coupe). ---- */
+
+/* Le canvas de la passe 2. Il n'entre dans le DOM qu'au second rendu de `fx-noise-field.tsx`,
+   donc jamais dans le HTML prerendu : sa geometrie vit ici plutot qu'en style inline. Pile du
+   §5 : -20 couche serveur, -15 canvas, -10 voile - le canvas est SOUS le voile, ce qui rend le
+   §3.1 vrai a chaque frame sans que le shader ait a s'en soucier. `width`/`height` explicites
+   sont obligatoires : un element remplace en position absolue avec `inset: 0` resout
+   `width: auto` sur sa taille intrinseque (300x150), pas sur le bloc conteneur. Etat par defaut
+   invisible et inerte - il n'y a rien a nettoyer si le montage echoue. */
+.lab-8 [data-fx-canvas] {
+  position: absolute;
+  inset: 0;
+  z-index: -15;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fx-fade) var(--ease-cine);
+}
+
+/* §8 effets 4 et 5. Pose par la feuille cliente une fois la premiere frame dessinee, retire par
+   le gouverneur : la sortie est un fondu de ~400 ms vers la couche serveur, jamais une coupure -
+   un canvas qui disparait en une frame se lit comme un crash. `opacity` SEULE, jamais un
+   deplacement : le canvas n'a pas le droit de bouger quoi que ce soit (CLS = 0). */
+.lab-8 [data-fx-canvas][data-fx-on] {
+  opacity: 1;
+}
+
+/* Etat par defaut ET etat de fin de vie. Cette regle est porteuse, pas defensive : le canvas
+   est rendu `hidden` des le HTML prerendu et ne sort de `display: none` que quand la feuille
+   cliente a passe le gate. Sans elle il resterait `display: block`, le selecteur ci-dessus etant
+   plus specifique que le `[hidden] { display: none }` de la feuille utilisateur-agent. C'est
+   donc ce qui garantit qu'avec JS coupe, chez un crawler, ou sur une machine qui echoue au gate,
+   l'element ne peint rien et n'occupe rien. */
+.lab-8 [data-fx-canvas][hidden] {
+  display: none;
+}
+
+@keyframes lab8-reveal {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes lab8-progress {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+/* §8 effet 18. Le fil ne porte aucun contenu : sans support de `animation-timeline` il ne
+   s'affiche pas du tout, plutot que de rester fige a pleine largeur. Seule exception a « l'etat
+   final est le defaut », et elle ne cache aucune information. Le div est sans classe dans
+   page.tsx : sa geometrie est donc entierement decrite ici. z-30 : sous le panneau du drawer
+   (z-40) et son summary (z-45), au-dessus du contenu de page. */
+.lab-8 [data-scrub] {
+  display: none;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 30;
+  height: 2px;
+  background-color: var(--accent);
+}
+
+@supports (animation-timeline: view()) {
+  /* §8 effet 16. Chaque element porte sa PROPRE timeline view() : le stagger vertical est
+     gratuit, il vient de la position. Pas d'animation-delay - il est ignore sur une timeline. */
+  .lab-8 [data-reveal] {
+    opacity: 0;
+    translate: 0 1.5rem;
+    animation: lab8-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 32%;
+  }
+
+  /* La section contact est la derniere du document : le scroll s'arrete quand son bord bas
+     atteint le bas du viewport, et `cover 32%` n'est alors pas atteint sur un ecran haut - elle
+     resterait figee a mi-parcours. Une plage bornee en `entry` est toujours parcourue en entier
+     pour le dernier element de la page. Correction portee depuis 4/palette.css. */
+  .lab-8 main > section:last-child[data-reveal] {
+    animation-range: entry 10% entry 75%;
+  }
+
+  /* §8 effet 17. Stagger des freres d'une meme rangee (les panneaux projet) : on decale la
+     PLAGE de +8 %, pas le delai. Environ 55 ms percus a vitesse de scroll normale. */
+  .lab-8 [data-reveal-row] > *:nth-child(2) {
+    animation-range: entry 18% cover 40%;
+  }
+
+  .lab-8 [data-reveal-row] > *:nth-child(3) {
+    animation-range: entry 26% cover 48%;
+  }
+
+  /* Fil de progression : 2px en haut, --accent, origine gauche. `scale` est une propriete
+     individuelle, mais transform-origin s'y applique. */
+  .lab-8 [data-scrub] {
+    display: block;
+    scale: 0 1;
+    transform-origin: left center;
+    animation: lab8-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* ---- Bloc D - reduced motion. D1 (passe 1) etendu par D2 (passe 2). DOIT rester le dernier
+   bloc du fichier qui touche a `.lab-8` : il ecrase des regles du bloc C a specificite egale,
+   donc c'est l'ordre source qui decide (§2.8, ordre A B C D E non negociable).
+   Reduire, pas supprimer : les changements d'etat restent (1 ms), le voyage disparait, tout le
+   contenu est dans son etat final. Cote canvas il n'y a rien a neutraliser - sous `reduce` la
+   feuille cliente ne monte pas du tout (ROUND-2 §1c) : pas de frame figee, pas de rAF, pas
+   d'ecouteur, zero memoire GPU allouee. ---- */
+@media (prefers-reduced-motion: reduce) {
+  .lab-8 {
+    --duration-quick: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-fx-fade: 1ms;
+  }
+
+  /* La derive ambiante de la couche serveur s'arrete. La couche reste peinte, entiere. */
+  .lab-8 [data-fx-grain] {
+    animation: none;
+    translate: none;
+  }
+
+  /* D2 - les trois regles du bloc C qui portent du voyage. Le reveal revient a son etat FINAL,
+     jamais a l'etat initial : rien ne reste a opacity: 0. */
+  .lab-8 [data-reveal] {
+    opacity: 1;
+    translate: none;
+    animation: none;
+  }
+
+  .lab-8 [data-scrub] {
+    display: none;
+  }
+
+  /* Filet de securite pour tout ce que le bloc C n'enumere pas nommement. `animation: none`
+     ci-dessus survit : le raccourci a mis animation-name a `none`, et une duree !important ne
+     ressuscite pas une animation qui n'a plus de nom. */
+  .lab-8 *,
+  .lab-8 *::before,
+  .lab-8 *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ---- Bloc E - verrou de scroll du drawer (passe 1, hors `.lab-8`), §2.8.
+   Meme logique que globals.css, ancree sur l'id propre a la variante. Jamais #site-drawer :
+   un second element portant cet id serait du HTML invalide et declencherait le verrou de
+   globals.css sur le mauvais element. ---- */
+@media (width < 48rem) {
+  body:has(#lab-8-drawer[open]) {
+    overflow: hidden;
+  }
+}
