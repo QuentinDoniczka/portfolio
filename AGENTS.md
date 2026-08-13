@@ -32,7 +32,13 @@ Fichiers en kebab-case. Exports de composants en PascalCase et **nommés** — p
 - Un Client Component n'importe jamais un module server-only.
 - Le JSON-LD `Organization` reste dans `src/app/page.tsx` — le monter dans le layout l'émettrait sur toutes les routes.
 
-Le projet ne contient que **deux** fichiers `"use client"` : `components/search-box.tsx` et `components/drawer-auto-close.tsx`. En ajouter un troisième doit être une décision consciente, pas un réflexe.
+Le projet ne contient que **trois** fichiers `"use client"` :
+
+- `components/search-box.tsx` — la liste de suggestions.
+- `components/drawer-auto-close.tsx` — la fermeture impérative du drawer.
+- `components/hero-particle-field.tsx` — le champ de particules canvas2D du hero d'accueil, barreau 6 de l'échelle motion. Une boucle `rAF` sur un `<canvas>` est un *champ* échantillonné chaque frame : aucun barreau CSS ne l'exprime. Le fichier n'a ni état React ni rendu : un `useRef`, un effet impératif, un teardown. Il est **additif** — le hero est fini sans lui (`--hero-bg` sert le fond noir en HTML prérendu), donc le portail se dégrade en silence sous `prefers-reduced-motion`, sans JS, sans contexte 2D, ou quand son gouverneur le retire.
+
+En ajouter un quatrième doit être une décision consciente, pas un réflexe.
 
 ## Navigation
 
@@ -50,11 +56,11 @@ Conséquence structurante : le markup du panneau est **toujours** dans le HTML p
 Deux skills projet portent les décisions visuelles. Les charger **avant** d'écrire du style ou de l'animation, pas après.
 
 - `design-language` — test des cinq secondes (le visiteur est un recruteur qui arrive sans savoir quoi chercher), familles esthétiques, checklist anti-slop, discipline des tokens, méthode de vérification du contraste, les cinq états d'interaction.
-- `motion-language` — l'échelle CSS-first (transitions → keyframes → `animation-timeline: view()` → View Transitions → `motion/react` en dernier recours), tables de durées et d'easings, chorégraphie, contrat `prefers-reduced-motion`, règles SVG inline.
+- `motion-language` — l'échelle CSS-first (transitions → keyframes → `animation-timeline: view()` → View Transitions → `motion/react`, puis en tout dernier une couche FX canvas2D/WebGL en boucle `rAF`), tables de durées et d'easings, chorégraphie, contrat `prefers-reduced-motion`, règles SVG inline.
 
 `design-system/MASTER.md`, quand il existe, est le contrat visuel produit par `lead-ux-nextjs` : il prime sur le goût de chacun et se lit avant toute page.
 
-`motion` (v13, `motion/react`) est installé mais **n'est pas le défaut** : c'est le dernier barreau de l'échelle. Une animation qui crée un troisième fichier `"use client"` se justifie ou ne se fait pas.
+`motion` (v13, `motion/react`) est installé mais **n'est pas le défaut** : c'est l'avant-dernier barreau de l'échelle. Une animation qui crée un quatrième fichier `"use client"` se justifie ou ne se fait pas.
 
 ## Contraintes projet
 

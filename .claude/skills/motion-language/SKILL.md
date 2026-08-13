@@ -1,6 +1,6 @@
 ---
 name: motion-language
-description: Motion and inline-SVG reference for this site — the CSS-first escalation ladder, duration/easing tables, choreography rules, reduced-motion tiers, and SVG authoring rules. Load before adding ANY animation, transition, scroll effect, hover micro-interaction, page transition or animated icon. Also load when reviewing motion someone else wrote.
+description: Motion and inline-SVG reference for this site — the CSS-first escalation ladder, duration/easing tables, choreography rules, reduced-motion tiers, SVG authoring rules, and the on-demand generator for reactive background effects (canvas/WebGL field layers). Load before adding ANY animation, transition, scroll effect, hover micro-interaction, page transition, animated icon, generative or cursor-reactive background. Also load when reviewing motion someone else wrote, or when porting a pasted component from 21st.dev / v0 / a shadcn registry.
 ---
 
 # Motion Language — Ombrustudio
@@ -8,6 +8,22 @@ description: Motion and inline-SVG reference for this site — the CSS-first esc
 Motion is a layer over a page that already works. If the markup is not complete, accessible and server-rendered, stop: there is nothing to animate yet.
 
 Timing, easing and choreography tables below are adapted from LottieFiles' `motion-design` skill (MIT) and Material Design 3, then constrained to this project's architecture.
+
+## References — load on demand, not upfront
+
+This file is the spec for element motion. Five reference files carry the parts that only matter for a specific job:
+
+| File | Load when |
+|---|---|
+| **`references/surfaces.md`** | **First, for almost every motion task.** The motion program of this site surface by surface — project cards, search, card→detail continuity, theme chips, the drawer, the reading pages — and the budget hierarchy that decides where motion goes. |
+| `references/fx-layer.md` | The demand is a **background that moves on its own and reacts to the cursor**. Rung 6: the mount gate, the canvas harness, the palette bridge, the readability envelope, the governor. Non-negotiable contract, paid for on twelve lab variants. |
+| `references/field-recipes.md` | **Choosing** such a background. Eight parameterised families (node field, ribbon mesh, warped noise, glyph halftone, cursor projector, contour plate, drift wall, video plate), their knobs, costs and degradations — plus the variant sheet to fill before writing code. |
+| `references/composition.md` | Copy, display type and entrance choreography **over** a live background. Word/character reveals without a library, oversized type, hover/focus pairs. |
+| `references/intake-pasted-components.md` | A component arrives pasted from **21st.dev, v0, a shadcn registry or a chat**. Placement, the fourteen recurring defects, the substitution table, the port procedure. |
+
+**Generating a background on demand** = pick the family in `field-recipes.md` §0, fill the variant sheet at the end of that file, implement on the harness in `fx-layer.md` §9. The sheet is the brief and the review checklist in one.
+
+**But check `surfaces.md` first.** This is a portfolio: one hero band, then a catalogue. A background effect is the *last* item in this site's motion budget, behind the project card, the search, and the card→detail transition. A brief that spends everything on the arrival and nothing on the cards has optimised the wrong five seconds.
 
 ## 0. The one constraint that outranks everything
 
@@ -26,6 +42,9 @@ Try each rung in order. Stop at the first that does the job. **Always state whic
 | **3** | Scroll-driven CSS — `animation-timeline: view()` / `scroll()` | 0 JS, off main thread | Scroll reveals, parallax, progress bars |
 | **4** | View Transitions — `@view-transition { navigation: auto; }` | 0 JS | Route-to-route continuity |
 | **5** | `motion/react` in a leaf Client Component | **+bundle, +hydration** | Layout/FLIP, gestures, springs, runtime-unknown stagger |
+| **6** | **FX layer** — canvas2D / raw WebGL2 in an inert leaf, rAF loop | **+bundle, +CPU/GPU, +battery** | A continuous *field* over `(x, y, t, pointer)`: ambient + cursor-reactive backgrounds |
+
+Rungs 1–5 animate **elements**. Rung 6 animates a **field** — a function sampled every frame — which no CSS expresses. It is not a shortcut past rung 5; it is a different object with a heavier contract, in `references/fx-layer.md`. Never climb to 6 for something an element animation does: a cursor projector (rung 1, ~20 lines) answers "I want it to react to my cursor" completely, and covers most of these demands.
 
 **Rung 5 is allowed only when all of these hold** — otherwise stop and report to the lead:
 - the effect is genuinely impossible on rungs 1–4;
@@ -166,6 +185,9 @@ No initial `opacity: 0` that survives when the animation does not run — JS off
 - Transitioning `outline` to transparent, or any effect that hides `:focus-visible`.
 - Five different easings across one site.
 - Adding a library to solve what `transition-transform` already solves.
+- A rAF background loop with no mount gate, no governor, no suspension when the tab is hidden.
+- `matchMedia` read into React state to pick colours, or `mix-blend-difference` to "solve" contrast.
+- Following a pasted component's install instructions (`shadcn init`, `lucide-react`, `framer-motion`) instead of porting its idea — see `references/intake-pasted-components.md`.
 
 ## 10. Checklist before declaring motion done
 
