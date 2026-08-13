@@ -13,7 +13,7 @@ import {
   SITE_TAGLINE,
   SOCIAL_LINKS,
 } from "@/content/site";
-import { SiteHeader } from "@/components/site-header";
+import { MAIN_CONTENT_ID } from "@/components/page-main";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteDrawer } from "@/components/site-drawer";
 import { DrawerPagesNav } from "@/components/drawer-pages-nav";
@@ -62,21 +62,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        {/*
+         * `z-[60]` outranks the drawer trigger's `z-50`: both now sit fixed near the top-left
+         * corner, and without this the trigger — later in the DOM — would paint over this link
+         * for the moment it holds keyboard focus.
+         */}
         <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-chip focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-foreground"
+          href={`#${MAIN_CONTENT_ID}`}
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-chip focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-foreground"
         >
           {LAYOUT_COPY.skipToContent}
         </a>
-        <SiteHeader
-          siteName={SITE_NAME}
-          drawer={
-            <SiteDrawer label={DRAWER_COPY.trigger}>
-              <ThemeDrawerNav />
-              <DrawerPagesNav label={DRAWER_COPY.pagesNavLabel} items={NAV_ITEMS} />
-            </SiteDrawer>
-          }
-        />
+        <SiteDrawer label={DRAWER_COPY.trigger}>
+          <ThemeDrawerNav />
+          <DrawerPagesNav label={DRAWER_COPY.pagesNavLabel} items={NAV_ITEMS} />
+        </SiteDrawer>
         {children}
         <SiteFooter
           siteName={SITE_NAME}

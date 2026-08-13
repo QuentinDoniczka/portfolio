@@ -10,18 +10,33 @@ type SiteDrawerProps = {
 };
 
 /**
- * `relative z-50` keeps the trigger — which carries the only pointer-operable close control,
- * the `group-open` "X" — painting above the `z-40` panel instead of underneath it.
+ * `fixed left-6 top-6` makes the trigger a site-wide floating control rather than part of a
+ * header row — there is no header. The trigger carries the only pointer-operable close control,
+ * the `group-open` "X", so `z-50` keeps it painting above the `z-40` panel instead of underneath.
+ *
+ * At rest its box spans x 24-68px over whatever is below — on the home route, the hero's edge
+ * matte is sized to keep exactly that span on flat --hero-bg.
+ *
+ * On open it travels to the panel's edge instead of swapping in place: `translate-x` lands its
+ * right edge 0.75rem inside the panel's right border. The `-2.25rem` constant is `1.5rem` (this
+ * trigger's own rest offset from the viewport left, `left-6`) plus that `0.75rem` inset — change
+ * either number and this constant must move with it. `-100%` resolves against the trigger's own
+ * border box, so the math holds regardless of its width. It also sheds its chip chrome on open,
+ * since a bordered chip floating mid-edge would read as a stray box rather than a close control.
+ *
+ * `translate` is transitioned alongside the colours: chrome fading over one duration while the
+ * travel teleports in a single frame is one state change played as two.
  */
 const TRIGGER_CLASS =
-  "relative z-50 flex min-h-11 min-w-11 list-none cursor-pointer items-center justify-center rounded-chip border border-border bg-surface transition-colors duration-150 hover:border-accent";
+  "fixed left-6 top-6 z-50 flex min-h-11 min-w-11 list-none cursor-pointer items-center justify-center rounded-chip border border-border bg-surface transition-[background-color,border-color,translate] duration-(--duration-base) ease-standard hover:border-accent active:opacity-80 group-open:translate-x-[calc(var(--drawer-w)-2.25rem-100%)] group-open:border-transparent group-open:bg-transparent";
 
 /**
- * `top-19` is the header row height (`min-h-11` trigger + `py-4`): the panel is viewport-anchored,
- * so it must start below the header or it hides the trigger and its own first link.
+ * Full viewport height (`top-0`/`bottom-0`): there is no header pushing it down anymore.
+ * `pt-20` clears the trigger's own footprint (`top-6` + `min-h-11` ≈ 4.25rem) so the panel's
+ * first line of content never sits under the "X", without having to pad every row for it.
  */
 const PANEL_CLASS =
-  "fixed bottom-0 left-0 top-19 z-40 w-[min(20rem,85vw)] overflow-y-auto border-r border-border bg-surface p-4";
+  "fixed bottom-0 left-0 top-0 z-40 w-(--drawer-w) overflow-y-auto border-r border-border bg-surface px-4 pb-4 pt-20";
 
 export function SiteDrawer({ label, children }: SiteDrawerProps) {
   return (
