@@ -3,7 +3,7 @@ import { PageMain } from "@/components/page-main";
 import { ABOUT_PARAGRAPHS, OPEN_GRAPH_BASE } from "@/content/site";
 
 const DESCRIPTION =
-  "Ombrustudio est un studio de développement indépendant spécialisé en Unity, .NET et web, présenté ici avec sa méthode de travail.";
+  "Ombrustudio est un studio de développement indépendant spécialisé en web, .NET et Unity, présenté ici avec sa méthode de travail.";
 
 export const metadata: Metadata = {
   title: "À propos",

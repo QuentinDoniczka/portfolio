@@ -3,10 +3,10 @@ import type { SuggestionKind } from "@/lib/suggestions";
 
 export const SITE_NAME = "Ombrustudio";
 
-export const SITE_TAGLINE = "Studio de développement Unity, .NET et web";
+export const SITE_TAGLINE = "Studio de développement web, .NET et Unity";
 
 export const SITE_DESCRIPTION =
-  "Ombrustudio conçoit des jeux Unity, des applications .NET et des interfaces web. Parcourez les réalisations du studio par thème ou par recherche.";
+  "Ombrustudio conçoit des interfaces web, des applications .NET et des jeux Unity. Parcourez les réalisations du studio par thème ou par recherche.";
 
 export const CONTACT_EMAIL = "ombrustudio@gmail.com";
 
@@ -24,7 +24,7 @@ export const LEGAL_LINKS: readonly NavItem[] = [
 export const ABOUT_PARAGRAPHS: readonly string[] = [
   "Ombrustudio est un studio de développement indépendant qui construit des jeux, des applications et des outils sur mesure. A COMPLETER : présentation du studio, de son histoire et de sa manière de travailler.",
   "Chaque projet part d'un cadrage court, puis avance par itérations livrables. A COMPLETER : méthode de travail, rythme des livraisons et modalités de collaboration.",
-  "Les technologies principales sont Unity, .NET et le web moderne, avec une attention constante portée à la qualité et à l'automatisation. A COMPLETER : compétences détaillées et références.",
+  "Les technologies principales sont le web moderne, .NET et Unity, avec une attention constante portée à la qualité et à l'automatisation. A COMPLETER : compétences détaillées et références.",
 ];
 
 export const SEARCH_COPY = {
