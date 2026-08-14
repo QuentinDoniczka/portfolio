@@ -9,6 +9,7 @@ export const project: Project = {
     year: 2026,
     updated: "2026-08-14",
     role: "Conception et développement du site, structure du contenu éditorial et des visuels, catalogue filtrable, tests d'intégration et livraison conteneurisée.",
+    site: { url: "https://damedestria.fr", label: "damedestria.fr" },
     themes: ["web", "devops"],
     stack: ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS v4", "Vitest", "Docker"],
     keywords: [

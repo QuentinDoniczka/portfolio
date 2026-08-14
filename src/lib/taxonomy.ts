@@ -39,6 +39,8 @@ export const KEYWORDS = [
   "tailwind",
   "ux",
   "sécurité",
+  "cms",
+  "html",
 ] as const;
 
 type Keyword = (typeof KEYWORDS)[number];
@@ -50,6 +52,11 @@ type ProjectCover = {
   height: number;
 };
 
+type ProjectSite = {
+  url: string;
+  label: string;
+};
+
 export type ProjectMeta = {
   slug: string;
   title: string;
@@ -58,6 +65,8 @@ export type ProjectMeta = {
   /** ISO "YYYY-MM-DD" literal: feeds sitemap lastModified without calling new Date(). */
   updated: string;
   role: string;
+  /** The client's live site, not a page of this portfolio: entry data, never a route. */
+  site?: ProjectSite;
   themes: readonly Theme[];
   stack: readonly string[];
   keywords: readonly Keyword[];

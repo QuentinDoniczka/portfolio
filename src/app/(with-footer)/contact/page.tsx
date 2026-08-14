@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ExternalLink } from "@/components/external-link";
 import { PageMain } from "@/components/page-main";
 import { ACCENT_BUTTON_CLASS, INLINE_LINK_CLASS } from "@/components/ui-classes";
 import { CONTACT_EMAIL, OPEN_GRAPH_BASE, SOCIAL_LINKS } from "@/content/site";
@@ -34,14 +35,9 @@ export default function ContactPage() {
       <ul className="flex flex-wrap gap-x-6 gap-y-2">
         {SOCIAL_LINKS.map((link) => (
           <li key={link.href}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              className={INLINE_LINK_CLASS}
-            >
+            <ExternalLink href={link.href} className={INLINE_LINK_CLASS}>
               {link.label}
-            </a>
+            </ExternalLink>
           </li>
         ))}
       </ul>

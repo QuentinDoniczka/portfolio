@@ -5,6 +5,9 @@ export const ACCENT_BUTTON_CLASS =
 /** Secondary text link rendered inside running copy. */
 export const INLINE_LINK_CLASS = "text-sm text-accent underline";
 
+/** Link that is the whole value of a field: it inherits the size of its sibling values, so no size utility here. min-h-11 keeps the tap box >= 44px. */
+export const VALUE_LINK_CLASS = "inline-flex min-h-11 items-center text-accent underline";
+
 /** Standalone chrome link of the header and footer. min-h-11 keeps the tap box >= 44px. */
 export const NAV_LINK_CLASS =
   "inline-flex min-h-11 items-center text-sm text-foreground transition-colors duration-(--duration-quick) ease-standard hover:text-accent";

@@ -22,11 +22,15 @@ function themeSuggestions(): readonly Suggestion[] {
 /** Stack entries and keywords collapse onto one row when they normalize the same ("C#" / "csharp"). */
 function techSuggestions(excluded: ReadonlySet<string>): readonly Suggestion[] {
   const projects = getAllProjects();
-  /** Normalized term → first spelling met while walking the projects: stack labels ("C#") come before keywords ("csharp"). */
+  /** Normalized term → the spelling shown. Every stack label is walked before any keyword, so
+   * "C#" wins over "csharp" whatever the order of the projects that own them. */
   const labels = new Map<string, string>();
 
-  for (const { meta } of projects) {
-    for (const term of [...meta.stack, ...meta.keywords]) {
+  for (const terms of [
+    projects.flatMap(({ meta }) => meta.stack),
+    projects.flatMap(({ meta }) => meta.keywords),
+  ]) {
+    for (const term of terms) {
       const normalized = normalizeText(term);
 
       if (normalized.length === 0 || excluded.has(normalized) || labels.has(normalized)) {

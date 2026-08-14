@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExternalLink } from "@/components/external-link";
 import { NAV_LINK_CLASS } from "@/components/ui-classes";
 import type { NavItem } from "@/lib/nav";
 
@@ -37,14 +38,9 @@ export function SiteFooter({ siteName, email, social, legal }: SiteFooterProps) 
             <ul className={INLINE_LINK_ROW_CLASS}>
               {social.links.map((link) => (
                 <li key={link.href}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={NAV_LINK_CLASS}
-                  >
+                  <ExternalLink href={link.href} className={NAV_LINK_CLASS}>
                     {link.label}
-                  </a>
+                  </ExternalLink>
                 </li>
               ))}
             </ul>

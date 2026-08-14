@@ -47,6 +47,7 @@ ombrustudio-front/
 │   ├── components/
 │   │   ├── drawer-auto-close.tsx
 │   │   ├── drawer-pages-nav.tsx
+│   │   ├── external-link.tsx
 │   │   ├── hero-particle-field.tsx
 │   │   ├── json-ld.tsx
 │   │   ├── page-main.tsx
@@ -61,6 +62,8 @@ ombrustudio-front/
 │   │   │   ├── projet-app-dotnet-maui/
 │   │   │   │   └── index.ts
 │   │   │   ├── projet-jeu-unity/
+│   │   │   │   └── index.ts
+│   │   │   ├── refonte-visuelle-mtbrabant/
 │   │   │   │   └── index.ts
 │   │   │   ├── site-vitrine-dame-destria/
 │   │   │   │   └── index.ts
