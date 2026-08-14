@@ -8,9 +8,13 @@ services:
         # time by Next.js — they must be passed here as build args, not as
         # runtime `environment:` below, or the browser bundle won't see them.
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://ombrustudio.fr}
-        # Left unset by default (empty != "true") so IS_INDEXABLE stays false
-        # and robots.ts keeps emitting "Disallow: /" while content is placeholder.
-        NEXT_PUBLIC_INDEXABLE: ${NEXT_PUBLIC_INDEXABLE:-}
+        # "true" opens BOTH gates at once, because they read the same flag:
+        # robots.ts stops emitting "Disallow: /", and the root layout's
+        # metadata stops emitting <meta name="robots" content="noindex">.
+        # Opening only one would leave the site uncrawlable anyway.
+        # Deliberate call by the owner: two project entries are still
+        # placeholders and get indexed as such.
+        NEXT_PUBLIC_INDEXABLE: ${NEXT_PUBLIC_INDEXABLE:-true}
     image: ombrustudio-front:latest
     container_name: ombrustudio-front
     restart: unless-stopped

@@ -32,9 +32,9 @@ RUN mkdir -p ./public
 # not read at runtime — they MUST be passed as build args, not just as
 # `environment:` in compose.yaml, or the client bundle will silently fall
 # back to the defaults baked into src/lib/site.ts.
-# NEXT_PUBLIC_INDEXABLE intentionally has no default here: leaving it unset
-# makes IS_INDEXABLE false, which keeps robots.ts emitting "Disallow: /"
-# while the site content is still placeholder ("A COMPLETER").
+# NEXT_PUBLIC_INDEXABLE has no default here on purpose: an unset value makes
+# IS_INDEXABLE false, so a bare `docker build` never opens the site to crawlers
+# by accident. compose.yaml is what passes "true" for the real deployment.
 ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_INDEXABLE
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
