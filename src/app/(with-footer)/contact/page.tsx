@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { ExternalLink } from "@/components/external-link";
 import { PageMain } from "@/components/page-main";
-import { ACCENT_BUTTON_CLASS, INLINE_LINK_CLASS } from "@/components/ui-classes";
-import { CONTACT_EMAIL, OPEN_GRAPH_BASE, SOCIAL_LINKS } from "@/content/site";
+import { ACCENT_BUTTON_CLASS } from "@/components/ui-classes";
+import { CONTACT_EMAIL, OPEN_GRAPH_BASE } from "@/content/site";
 
-const DESCRIPTION = "Contactez Ombrustudio par e-mail ou retrouvez le studio sur les réseaux.";
+const DESCRIPTION = "Contactez Ombrustudio par e-mail.";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -31,16 +30,6 @@ export default function ContactPage() {
       <a href={`mailto:${CONTACT_EMAIL}`} className={ACCENT_BUTTON_CLASS}>
         {CONTACT_EMAIL}
       </a>
-
-      <ul className="flex flex-wrap gap-x-6 gap-y-2">
-        {SOCIAL_LINKS.map((link) => (
-          <li key={link.href}>
-            <ExternalLink href={link.href} className={INLINE_LINK_CLASS}>
-              {link.label}
-            </ExternalLink>
-          </li>
-        ))}
-      </ul>
 
       <p className="text-sm text-muted">
         A COMPLETER : formulaire de contact, délais de réponse habituels et disponibilités.

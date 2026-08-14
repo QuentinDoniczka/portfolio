@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageMain } from "@/components/page-main";
 import { INLINE_LINK_CLASS } from "@/components/ui-classes";
 import { SiteFooter } from "@/components/site-footer";
-import { CONTACT_EMAIL, LAYOUT_COPY, LEGAL_LINKS, SITE_NAME, SOCIAL_LINKS } from "@/content/site";
+import { CONTACT_EMAIL, LAYOUT_COPY, LEGAL_LINKS, SITE_NAME } from "@/content/site";
 
 /**
  * Required directly under `app/` (not inside `(with-footer)`) so Next.js can use it as the
@@ -30,7 +30,6 @@ export default function NotFound() {
       <SiteFooter
         siteName={SITE_NAME}
         email={CONTACT_EMAIL}
-        social={{ label: LAYOUT_COPY.socialNavLabel, links: SOCIAL_LINKS }}
         legal={{ label: LAYOUT_COPY.legalNavLabel, links: LEGAL_LINKS }}
       />
     </>

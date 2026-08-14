@@ -8,7 +8,7 @@ export const SITE_TAGLINE = "Studio de développement Unity, .NET et web";
 export const SITE_DESCRIPTION =
   "Ombrustudio conçoit des jeux Unity, des applications .NET et des interfaces web. Parcourez les réalisations du studio par thème ou par recherche.";
 
-export const CONTACT_EMAIL = "contact@ombrustudio.com";
+export const CONTACT_EMAIL = "ombrustudio@gmail.com";
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Accueil" },
@@ -19,16 +19,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 export const LEGAL_LINKS: readonly NavItem[] = [
   { href: "/mentions-legales", label: "Mentions légales" },
   { href: "/conditions-generales", label: "Conditions générales" },
-];
-
-type SocialLink = {
-  href: string;
-  label: string;
-};
-
-export const SOCIAL_LINKS: readonly SocialLink[] = [
-  { href: "https://github.com/ombrustudio", label: "GitHub" },
-  { href: "https://www.linkedin.com/company/ombrustudio", label: "LinkedIn" },
 ];
 
 export const ABOUT_PARAGRAPHS: readonly string[] = [
@@ -55,7 +45,6 @@ export const SUGGESTION_KIND_LABELS: Record<SuggestionKind, string> = {
 
 export const LAYOUT_COPY = {
   skipToContent: "Aller au contenu principal",
-  socialNavLabel: "Réseaux sociaux",
   legalNavLabel: "Informations légales",
 };
 

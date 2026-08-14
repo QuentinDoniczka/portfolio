@@ -1,5 +1,5 @@
 export const SITE_URL: string =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://ombrustudio.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://ombrustudio.fr";
 
 export const IS_INDEXABLE: boolean = process.env.NEXT_PUBLIC_INDEXABLE === "true";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getAllProjects } from "@/content/projects";
-import { CONTACT_EMAIL, SEARCH_COPY, SITE_NAME, SITE_TAGLINE, SOCIAL_LINKS } from "@/content/site";
+import { CONTACT_EMAIL, SEARCH_COPY, SITE_NAME, SITE_TAGLINE } from "@/content/site";
 import { FxNoiseField } from "./fx-noise-field";
 import { Lab8Drawer } from "./lab8-drawer";
 import { Lab8HeroField } from "./lab8-hero-field";
@@ -15,9 +15,6 @@ export const metadata: Metadata = {
 
 const SECTION_HEADING_CLASS =
   "text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-foreground";
-
-const SOCIAL_LINK_CLASS =
-  "inline-flex min-h-11 items-center font-mono text-[0.8125rem] leading-[1.4] tracking-[0.08em] text-muted underline-offset-4 outline-none transition-colors duration-(--duration-quick) ease-(--ease-cine) hover:text-accent hover:underline focus-visible:text-accent focus-visible:underline active:opacity-80";
 
 /**
  * Lab 8 — Champ de bruit a domaine deforme. Static layer only (8.md §10 passe 1): the page is
@@ -130,16 +127,6 @@ export default function Lab8Page() {
           >
             {CONTACT_EMAIL}
           </a>
-
-          <ul className="mt-10 flex flex-wrap items-center justify-center gap-8">
-            {SOCIAL_LINKS.map((social) => (
-              <li key={social.href}>
-                <a href={social.href} rel="noreferrer" target="_blank" className={SOCIAL_LINK_CLASS}>
-                  {social.label}
-                </a>
-              </li>
-            ))}
-          </ul>
         </section>
       </main>
     </div>

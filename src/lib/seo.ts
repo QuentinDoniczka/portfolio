@@ -9,7 +9,8 @@ type OrganizationJsonLdInput = {
   url: string;
   description: string;
   email: string;
-  sameAs: readonly string[];
+  /** Omitted from the output entirely when absent — an empty `sameAs: []` is worse than no key. */
+  sameAs?: readonly string[];
 };
 
 export function organizationJsonLd(
@@ -22,7 +23,7 @@ export function organizationJsonLd(
     url: input.url,
     description: input.description,
     email: input.email,
-    sameAs: [...input.sameAs],
+    ...(input.sameAs && input.sameAs.length > 0 ? { sameAs: [...input.sameAs] } : {}),
   };
 }
 
