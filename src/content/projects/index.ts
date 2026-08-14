@@ -1,8 +1,15 @@
 import type { Project, Theme } from "@/lib/taxonomy";
+import { project as carteAccesMassifsWordpress } from "@/content/projects/carte-acces-massifs-wordpress";
 import { project as projetAppDotnetMaui } from "@/content/projects/projet-app-dotnet-maui";
 import { project as projetJeuUnity } from "@/content/projects/projet-jeu-unity";
+import { project as siteVitrineDameDestria } from "@/content/projects/site-vitrine-dame-destria";
 
-const PROJECTS: readonly Project[] = [projetJeuUnity, projetAppDotnetMaui];
+const PROJECTS: readonly Project[] = [
+  carteAccesMassifsWordpress,
+  projetAppDotnetMaui,
+  projetJeuUnity,
+  siteVitrineDameDestria,
+];
 
 export function getAllProjects(): readonly Project[] {
   return [...PROJECTS].sort((a, b) => {

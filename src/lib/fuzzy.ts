@@ -7,6 +7,8 @@ export const SCORE_PER_TYPO = 10;
 
 const TYPO_TOLERANCE_MIN_LENGTH = 4;
 const SECOND_TYPO_MIN_LENGTH = 7;
+/** "ux" buried inside "aux" is an accident of spelling, while "ux" typed whole is an intent — exact and prefix already caught the latter. */
+const CONTAINS_MIN_QUERY_LENGTH = 3;
 
 /**
  * A two-letter query has no room for a typo without matching the whole catalogue,
@@ -91,7 +93,7 @@ export function scoreTerm(term: string, query: string): number | null {
     return SCORE_WORD_PREFIX;
   }
 
-  if (term.includes(query)) {
+  if (query.length >= CONTAINS_MIN_QUERY_LENGTH && term.includes(query)) {
     return SCORE_CONTAINS;
   }
 

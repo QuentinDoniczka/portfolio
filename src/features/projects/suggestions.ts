@@ -2,14 +2,9 @@ import { getAllProjects, getThemeCounts } from "@/content/projects";
 import { projectCountLabel } from "@/content/site";
 import { THEME_COPY, themesByLabel } from "@/content/taxonomy";
 import { projectHref, themeHref } from "@/lib/routes";
+import { filterProjects } from "@/lib/search";
 import type { Suggestion } from "@/lib/suggestions";
 import { normalizeText } from "@/lib/text";
-
-type TechEntry = {
-  /** First spelling met while walking the projects — stack labels ("C#") come before keywords ("csharp"). */
-  label: string;
-  projectCount: number;
-};
 
 function themeSuggestions(): readonly Suggestion[] {
   const counts = getThemeCounts();
@@ -26,37 +21,32 @@ function themeSuggestions(): readonly Suggestion[] {
 
 /** Stack entries and keywords collapse onto one row when they normalize the same ("C#" / "csharp"). */
 function techSuggestions(excluded: ReadonlySet<string>): readonly Suggestion[] {
-  const entries = new Map<string, TechEntry>();
+  const projects = getAllProjects();
+  /** Normalized term → first spelling met while walking the projects: stack labels ("C#") come before keywords ("csharp"). */
+  const labels = new Map<string, string>();
 
-  for (const { meta } of getAllProjects()) {
-    const countedForThisProject = new Set<string>();
-
+  for (const { meta } of projects) {
     for (const term of [...meta.stack, ...meta.keywords]) {
       const normalized = normalizeText(term);
 
-      if (normalized.length === 0 || excluded.has(normalized)) {
+      if (normalized.length === 0 || excluded.has(normalized) || labels.has(normalized)) {
         continue;
       }
 
-      const entry = entries.get(normalized) ?? { label: term, projectCount: 0 };
-
-      if (!countedForThisProject.has(normalized)) {
-        entry.projectCount += 1;
-        countedForThisProject.add(normalized);
-      }
-
-      entries.set(normalized, entry);
+      labels.set(normalized, term);
     }
   }
 
-  return [...entries]
-    .sort(([, a], [, b]) => a.label.localeCompare(b.label, "fr"))
-    .map(([normalized, entry]) => ({
+  // The row enumerates stack and keywords only, but its count comes from the matcher that
+  // serves the destination — aliases widen the result page, so they have to widen the hint.
+  return [...labels]
+    .sort(([, a], [, b]) => a.localeCompare(b, "fr"))
+    .map(([normalized, label]) => ({
       id: `tech:${normalized}`,
       kind: "tech" as const,
-      label: entry.label,
-      hint: projectCountLabel(entry.projectCount),
-      href: `/work?q=${encodeURIComponent(entry.label)}`,
+      label,
+      hint: projectCountLabel(filterProjects(projects, { q: label }).length),
+      href: `/work?q=${encodeURIComponent(label)}`,
       terms: [normalized],
     }));
 }

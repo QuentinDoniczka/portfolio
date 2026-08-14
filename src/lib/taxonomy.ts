@@ -27,6 +27,18 @@ export const KEYWORDS = [
   "docker",
   "efcore",
   "auth",
+  "wordpress",
+  "php",
+  "carte",
+  "accessibilité",
+  "design",
+  "seo",
+  "nextjs",
+  "react",
+  "typescript",
+  "tailwind",
+  "ux",
+  "sécurité",
 ] as const;
 
 type Keyword = (typeof KEYWORDS)[number];
@@ -49,6 +61,8 @@ export type ProjectMeta = {
   themes: readonly Theme[];
   stack: readonly string[];
   keywords: readonly Keyword[];
+  /** Search index only, never rendered and never a suggestion row: a term added here costs zero dropdown height. */
+  aliases?: readonly string[];
   cover?: ProjectCover;
 };
 

@@ -21,6 +21,7 @@ function buildSearchIndex(meta: ProjectMeta): readonly string[] {
       ...meta.themes,
       ...meta.stack,
       ...meta.keywords,
+      ...(meta.aliases ?? []),
     ].join(" "),
   );
 }
