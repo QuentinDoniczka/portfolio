@@ -1,15 +1,19 @@
 import type { Project, Theme } from "@/lib/taxonomy";
 import { project as carteAccesMassifsWordpress } from "@/content/projects/carte-acces-massifs-wordpress";
-import { project as projetAppDotnetMaui } from "@/content/projects/projet-app-dotnet-maui";
-import { project as projetJeuUnity } from "@/content/projects/projet-jeu-unity";
+import { project as carteSupervisionTempsReel } from "@/content/projects/carte-supervision-temps-reel";
+import { project as portfolioOmbrustudio } from "@/content/projects/portfolio-ombrustudio";
+import { project as prototypeMobaUnity } from "@/content/projects/prototype-moba-unity";
 import { project as refonteVisuelleMtbrabant } from "@/content/projects/refonte-visuelle-mtbrabant";
+import { project as rogueliteAutoBattler2d } from "@/content/projects/roguelite-auto-battler-2d";
 import { project as siteVitrineDameDestria } from "@/content/projects/site-vitrine-dame-destria";
 
 const PROJECTS: readonly Project[] = [
   carteAccesMassifsWordpress,
-  projetAppDotnetMaui,
-  projetJeuUnity,
+  carteSupervisionTempsReel,
+  portfolioOmbrustudio,
+  prototypeMobaUnity,
   refonteVisuelleMtbrabant,
+  rogueliteAutoBattler2d,
   siteVitrineDameDestria,
 ];
 

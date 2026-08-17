@@ -12,8 +12,8 @@ services:
         # robots.ts stops emitting "Disallow: /", and the root layout's
         # metadata stops emitting <meta name="robots" content="noindex">.
         # Opening only one would leave the site uncrawlable anyway.
-        # Deliberate call by the owner: two project entries are still
-        # placeholders and get indexed as such.
+        # No placeholders remain on the site: every project entry is real
+        # content, so opening indexing here has nothing left to hide.
         NEXT_PUBLIC_INDEXABLE: ${NEXT_PUBLIC_INDEXABLE:-true}
     image: ombrustudio-front:latest
     container_name: ombrustudio-front

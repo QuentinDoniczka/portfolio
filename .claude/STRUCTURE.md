@@ -50,6 +50,7 @@ ombrustudio-front/
 │   │   ├── external-link.tsx
 │   │   ├── hero-particle-field.tsx
 │   │   ├── json-ld.tsx
+│   │   ├── legal-prose.tsx
 │   │   ├── page-main.tsx
 │   │   ├── search-box.tsx
 │   │   ├── site-drawer.tsx
@@ -59,15 +60,20 @@ ombrustudio-front/
 │   │   ├── projects/
 │   │   │   ├── carte-acces-massifs-wordpress/
 │   │   │   │   └── index.ts
-│   │   │   ├── projet-app-dotnet-maui/
+│   │   │   ├── carte-supervision-temps-reel/
 │   │   │   │   └── index.ts
-│   │   │   ├── projet-jeu-unity/
+│   │   │   ├── portfolio-ombrustudio/
+│   │   │   │   └── index.ts
+│   │   │   ├── prototype-moba-unity/
 │   │   │   │   └── index.ts
 │   │   │   ├── refonte-visuelle-mtbrabant/
+│   │   │   │   └── index.ts
+│   │   │   ├── roguelite-auto-battler-2d/
 │   │   │   │   └── index.ts
 │   │   │   ├── site-vitrine-dame-destria/
 │   │   │   │   └── index.ts
 │   │   │   └── index.ts
+│   │   ├── legal.ts
 │   │   ├── site.ts
 │   │   └── taxonomy.ts
 │   ├── features/

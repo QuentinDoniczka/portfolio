@@ -2,8 +2,6 @@
 const TERM_ALIASES: Readonly<Record<string, string>> = {
   "c#": "csharp",
   ".net": "dotnet",
-  "asp.net": "aspnet",
-  ef: "efcore",
   "ci/cd": "ci",
 };
 

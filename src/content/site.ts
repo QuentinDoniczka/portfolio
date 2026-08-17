@@ -3,10 +3,10 @@ import type { SuggestionKind } from "@/lib/suggestions";
 
 export const SITE_NAME = "Ombrustudio";
 
-export const SITE_TAGLINE = "Studio de développement web, .NET et Unity";
+export const SITE_TAGLINE = "Studio de développement web, C# et Unity";
 
 export const SITE_DESCRIPTION =
-  "Ombrustudio conçoit des interfaces web, des applications .NET et des jeux Unity. Parcourez les réalisations du studio par thème ou par recherche.";
+  "Ombrustudio conçoit des sites et des applications web accessibles, et développe en C# sous Unity. Parcourez les réalisations du studio par thème ou par recherche.";
 
 export const CONTACT_EMAIL = "ombrustudio@gmail.com";
 
@@ -22,10 +22,31 @@ export const LEGAL_LINKS: readonly NavItem[] = [
 ];
 
 export const ABOUT_PARAGRAPHS: readonly string[] = [
-  "Ombrustudio est un studio de développement indépendant qui construit des jeux, des applications et des outils sur mesure. A COMPLETER : présentation du studio, de son histoire et de sa manière de travailler.",
-  "Chaque projet part d'un cadrage court, puis avance par itérations livrables. A COMPLETER : méthode de travail, rythme des livraisons et modalités de collaboration.",
-  "Les technologies principales sont le web moderne, .NET et Unity, avec une attention constante portée à la qualité et à l'automatisation. A COMPLETER : compétences détaillées et références.",
+  "Ombrustudio est un studio de développement indépendant basé à Strasbourg, en région Grand Est : une entreprise individuelle en micro-entreprise, immatriculée en 2026. Derrière, un interlocuteur unique et disponible à plein temps, Quentin Doniczka — master en management et ingénierie informatique obtenu en 2026, et trois ans d'alternance chez Siemens, de 2023 à 2026, comme développeur full-stack IoT et Cloud sur des applications web connectées soumises à de fortes exigences de sécurité, de fiabilité et de qualité logicielle.",
+  "La méthode tient en peu de choses. Un cadrage court d'abord, pour savoir ce qui sera livré et à qui. Ensuite un avancement par itérations livrables, avec un environnement de recette accessible en continu : le projet se regarde et se corrige en cours de route, jamais à la fin. Chaque évolution passe par des tests automatisés et des contrôles d'accessibilité, et chaque mise en ligne est réversible — revenir à la version précédente doit rester l'affaire de quelques minutes, pas d'un chantier.",
+  "Les engagements sont assumés et vérifiables : des technologies libres, le code source remis au client, aucune dépendance à une plateforme propriétaire, une réversibilité totale et un hébergement en France. L'accessibilité y est traitée comme un critère bloquant plutôt que comme une finition : un écran qui ne se parcourt pas au clavier ou dont le contraste échoue n'est pas livré, quel que soit son rendu.",
 ];
+
+type ContactCopy = {
+  lead: string;
+  paragraphs: readonly string[];
+  briefIntro: string;
+  briefItems: readonly string[];
+};
+
+export const CONTACT_COPY: ContactCopy = {
+  lead: "Une idée de projet ou une question ? Écrivez directement par e-mail.",
+  paragraphs: [
+    "Pas de formulaire de contact ici, et c'est un choix : le site est statique, sans back-end ni base de données, donc rien de ce qu'un visiteur y saisirait n'est stocké ni transmis à un tiers. L'e-mail reste le seul canal.",
+    "Réponse sous deux jours ouvrés, par l'interlocuteur qui réalise ensuite le projet, disponible à plein temps. Basé à Strasbourg, en région Grand Est : réunions possibles sur place dans la région, à distance partout ailleurs.",
+  ],
+  briefIntro: "Pour gagner un aller-retour, un premier message gagne à préciser :",
+  briefItems: [
+    "la nature du projet ;",
+    "l'échéance visée ;",
+    "le cadre budgétaire, s'il est déjà fixé.",
+  ],
+};
 
 export const SEARCH_COPY = {
   label: "Rechercher un projet",
@@ -53,6 +74,14 @@ export const DRAWER_COPY = {
   themesNavLabel: "Réalisations par thème",
   pagesNavLabel: "Pages du site",
   emptyTheme: "Bientôt",
+};
+
+export const BACK_TO_HOME_LABEL = "Retour à l'accueil";
+
+export const NOT_FOUND_COPY = {
+  heading: "Page introuvable",
+  message: "La page demandée n'existe pas ou a été déplacée.",
+  seeWork: "Voir les réalisations",
 };
 
 export const NO_SEARCH_RESULTS_MESSAGE = "Aucun projet ne correspond à cette recherche.";

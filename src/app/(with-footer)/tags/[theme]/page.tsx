@@ -6,7 +6,7 @@ import { INLINE_LINK_CLASS } from "@/components/ui-classes";
 import { ProjectGrid } from "@/features/projects/components/project-grid";
 import { ThemeChips } from "@/features/projects/components/theme-chips";
 import { THEME_COPY } from "@/content/taxonomy";
-import { OPEN_GRAPH_BASE, projectCountLabel } from "@/content/site";
+import { BACK_TO_HOME_LABEL, OPEN_GRAPH_BASE, projectCountLabel } from "@/content/site";
 import { getProjectsByTheme } from "@/content/projects";
 import { themeHref } from "@/lib/routes";
 import { isTheme, THEMES, type Theme } from "@/lib/taxonomy";
@@ -70,7 +70,7 @@ export default async function ThemePage(props: PageProps<"/tags/[theme]">) {
       </section>
 
       <Link href="/" className={`w-fit ${INLINE_LINK_CLASS}`}>
-        ← Retour à l&apos;accueil
+        ← {BACK_TO_HOME_LABEL}
       </Link>
     </PageMain>
   );

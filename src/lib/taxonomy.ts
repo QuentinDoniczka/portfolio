@@ -6,27 +6,22 @@ export function isTheme(value: string): value is Theme {
   return (THEMES as readonly string[]).includes(value);
 }
 
-export const KEYWORDS = [
+/** Closed union, rendered as the chips of a project page: a term nobody should read as a chip belongs in `stack` or `aliases`. */
+const KEYWORDS = [
   "unity",
   "csharp",
   "gameplay",
-  "shaders",
   "2d",
   "tests",
   "ci",
-  "physics",
-  "animation",
-  "maui",
-  "dotnet",
-  "xaml",
+  "angular",
+  "aws",
+  "websocket",
   "api",
   "rest",
   "css",
   "devops",
-  "sql",
   "docker",
-  "efcore",
-  "auth",
   "wordpress",
   "php",
   "carte",

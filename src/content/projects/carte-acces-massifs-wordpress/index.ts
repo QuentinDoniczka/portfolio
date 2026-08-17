@@ -7,8 +7,9 @@ export const project: Project = {
     summary:
       "Un site public qui dit chaque jour quels massifs forestiers des Bouches-du-Rhône sont d'accès autorisé, réglementé ou interdit, sur une carte lisible en une page. Thème et extension WordPress écrits pour ce seul usage, sans aucune requête du navigateur vers un domaine tiers.",
     year: 2026,
-    updated: "2026-08-14",
+    updated: "2026-08-17",
     role: "Conception produit, développement du thème et de l'extension WordPress, design system, accessibilité et sécurité du portail de mise à jour.",
+    site: { url: "https://acces-massifs.fr", label: "acces-massifs.fr" },
     themes: ["web", "devops"],
     stack: ["WordPress", "PHP 8", "MySQL", "Leaflet", "OpenStreetMap", "API REST", "Docker"],
     keywords: [

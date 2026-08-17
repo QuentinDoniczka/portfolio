@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { LegalProseSection } from "@/components/legal-prose";
 import { PageMain } from "@/components/page-main";
+import { TERMS } from "@/content/legal";
+
+const DESCRIPTION =
+  "Conditions générales de prestation de services d'Ombrustudio : périmètre, tarification, propriété intellectuelle et responsabilité.";
 
 export const metadata: Metadata = {
   title: "Conditions générales",
-  description: "Conditions générales du site Ombrustudio.",
+  description: DESCRIPTION,
   alternates: { canonical: "/conditions-generales" },
   robots: { index: false, follow: true },
 };
@@ -15,9 +20,12 @@ export default function TermsPage() {
         Conditions générales
       </h1>
 
+      {TERMS.sections.map((section) => (
+        <LegalProseSection key={section.heading} section={section} />
+      ))}
+
       <p className="text-sm text-muted">
-        A COMPLETER : périmètre des prestations, tarification, responsabilité et propriété
-        intellectuelle.
+        <time dateTime={TERMS.lastUpdatedIso}>{TERMS.lastUpdatedLabel}</time>
       </p>
     </PageMain>
   );

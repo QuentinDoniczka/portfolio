@@ -11,13 +11,13 @@ export const THEME_COPY: Record<Theme, ThemeCopy> = {
     label: "Unity",
     heading: "Projets Unity",
     description:
-      "Jeux et expériences interactives développés avec Unity : gameplay, rendu, animation et outils d'édition.",
+      "Prototypes de jeu développés avec Unity : systèmes de gameplay, navigation, outillage d'éditeur et tests automatisés.",
   },
   dotnet: {
     label: ".NET",
     heading: "Projets .NET",
     description:
-      "Applications et services bâtis sur l'écosystème .NET : C#, MAUI, ASP.NET Core et accès aux données.",
+      "Le versant C# du studio : logique de gameplay, outillage d'éditeur et suites de tests sur l'écosystème .NET.",
   },
   web: {
     label: "Web",

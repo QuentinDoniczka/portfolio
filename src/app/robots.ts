@@ -4,7 +4,8 @@ import { absoluteUrl } from "@/lib/seo";
 import { IS_INDEXABLE } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
-  // V1 copy is still placeholder ("A COMPLETER"): keep crawlers out until the flag flips.
+  // One of the two locks IS_INDEXABLE commands: the other is the root layout's robots meta.
+  // Opening only one leaves the site out of the index anyway.
   if (!IS_INDEXABLE) {
     return {
       rules: {

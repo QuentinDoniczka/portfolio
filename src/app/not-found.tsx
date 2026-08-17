@@ -2,7 +2,14 @@ import Link from "next/link";
 import { PageMain } from "@/components/page-main";
 import { INLINE_LINK_CLASS } from "@/components/ui-classes";
 import { SiteFooter } from "@/components/site-footer";
-import { CONTACT_EMAIL, LAYOUT_COPY, LEGAL_LINKS, SITE_NAME } from "@/content/site";
+import {
+  BACK_TO_HOME_LABEL,
+  CONTACT_EMAIL,
+  LAYOUT_COPY,
+  LEGAL_LINKS,
+  NOT_FOUND_COPY,
+  SITE_NAME,
+} from "@/content/site";
 
 /**
  * Required directly under `app/` (not inside `(with-footer)`) so Next.js can use it as the
@@ -15,14 +22,16 @@ export default function NotFound() {
   return (
     <>
       <PageMain className="items-start justify-center gap-4">
-        <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">Page introuvable</h1>
-        <p className="text-muted">La page demandée n&apos;existe pas ou a été déplacée.</p>
+        <h1 className="text-3xl font-semibold text-foreground sm:text-4xl">
+          {NOT_FOUND_COPY.heading}
+        </h1>
+        <p className="text-muted">{NOT_FOUND_COPY.message}</p>
         <div className="flex gap-4">
           <Link href="/" className={INLINE_LINK_CLASS}>
-            Retour à l&apos;accueil
+            {BACK_TO_HOME_LABEL}
           </Link>
           <Link href="/work" className={INLINE_LINK_CLASS}>
-            Voir les réalisations
+            {NOT_FOUND_COPY.seeWork}
           </Link>
         </div>
       </PageMain>

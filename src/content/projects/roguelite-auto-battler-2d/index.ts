@@ -1,0 +1,50 @@
+import type { Project } from "@/lib/taxonomy";
+
+export const project: Project = {
+  meta: {
+    slug: "roguelite-auto-battler-2d",
+    title: "Prototype de roguelite auto-battler 2D",
+    summary:
+      "Un prototype technique sous Unity 6 : machine à états de combat, progression par vagues, arbre de compétences en ScriptableObject, le tout tenu par 227 tests automatisés. Le monde de combat et les écrans ne sont pas composés à la main dans la scène, ils sont produits par du code d'éditeur.",
+    year: 2026,
+    updated: "2026-08-17",
+    role: "Conception technique et développement intégral : systèmes de combat et de progression, arbre de compétences, outillage d'éditeur et suite de tests automatisés.",
+    themes: ["unity", "dotnet"],
+    stack: [
+      "Unity 6000.3.6f1",
+      "C#",
+      "URP 17.3.0",
+      "Input System",
+      "Unity Test Framework",
+    ],
+    keywords: ["unity", "csharp", "gameplay", "2d", "tests"],
+    aliases: [
+      "roguelike",
+      "auto battler",
+      "jeu video",
+      "game dev",
+      "gamedev",
+      "universal render pipeline",
+      "sprite",
+      "tilemap",
+      "aseprite",
+      "spriteshape",
+      "outillage editeur",
+      "editor window",
+      "editor tooling",
+      "state machine",
+      "pooling",
+      "object pool",
+      "skill tree",
+      "editmode",
+      "playmode",
+      "tests unitaires",
+    ],
+  },
+  body: [
+    "Roguelite Auto-Battler 2D est un prototype technique personnel, pas un jeu publié : 184 fichiers C# et près de 23 000 lignes, écrits en 135 commits entre le 18 mars et le 23 avril 2026, sous Unity 6000.3.6f1 et le pipeline de rendu URP 17.3.0. Le genre y est pour beaucoup dans la forme du code : un auto-battler résout ses combats tout seul une fois l'équipe posée, donc la difficulté est entièrement dans les systèmes, pas dans le contrôle direct du joueur. Le moteur existe ici avant le contenu, et cet ordre est assumé : les dossiers de données d'aventuriers, de bâtiments, d'ennemis et de tables de butin sont encore vides, et aucune build n'a été distribuée.",
+    "Le dépôt ne contient qu'une seule scène de gameplay et quasiment aucun prefab de combat. Ce n'est pas un manque, c'est le parti pris : le monde de combat et les écrans sont produits par du code d'éditeur — sept builders, parmi lesquels CombatWorldBuilder, NewGameSceneBuilder et SkillTreeScreenBuilder — plutôt que composés à la main dans l'inspecteur. Cinq fenêtres d'éditeur maison complètent l'atelier, dont SkillTreeDesignerWindow pour dessiner l'arbre, LevelDesignerTab pour les niveaux et TeamBuilderTab pour les équipes. Le prix à payer est qu'il n'y a presque rien à voir en ouvrant la scène ; ce qu'on y gagne est qu'une disposition de combat se relit, se compare et se reconstruit depuis le C#.",
+    "Le combat tourne sur une machine à états à quatre valeurs — None, Moving, Attacking, Dead — doublée d'un AttackSlotRegistry qui réserve les positions d'attaque autour d'une cible. Sans ce registre, plusieurs attaquants convergent vers le même point et se superposent ; avec lui, un emplacement se prend puis se rend, et l'unité qui n'en obtient pas attend au lieu d'entrer dans le tas. La progression descend des stages aux niveaux, des niveaux aux étapes, puis aux vagues, pilotée par une LevelDatabase, pendant qu'un WorldConveyor fait défiler le terrain sous les combattants. L'arbre de compétences est un ScriptableObject : chaque nœud porte un identifiant, une position, ses connexions, un coût en or ou en points de compétence, et des modificateurs de statistiques exprimés en valeur absolue ou en pourcentage. Les popups de dégâts et les gains d'or passent par un pool générique, StaticPool<T> where T : Component, écrit une fois pour les deux usages.",
+    "Ce que le projet a de plus solide est sa couverture : 227 tests automatisés, tous verts — 170 en EditMode, 44 consacrés au seul arbre de compétences, 13 en PlayMode. Sur un prototype de jeu, où la tentation est de tout valider à la main dans l'éditeur, c'est ce filet qui autorise à refondre un système sans repartir de zéro. Le reste est annoncé pour ce qu'il est : une architecture client/serveur, avec une API ASP.NET Core et une base PostgreSQL, est documentée et planifiée, mais aucune ligne de code serveur n'existe et le projet n'embarque aucun package réseau. C'est un banc d'essai ouvert, pas un produit fini, et rien n'en est jouable en ligne.",
+  ],
+};
