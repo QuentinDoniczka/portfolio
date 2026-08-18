@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "WebSearch",
+      "WebFetch",
+      "AskUserQuestion",
+      "Skill(update-config)",
+      "Skill(structure)",
+      "Skill(update-structure)",
+      "Skill(refacto)",
+      "Skill(ui-ux-pro-max)",
+      "Skill(ui-styling)",
+      "Skill(frontend-design:frontend-design)",
+      "Bash(npm init *)"
+    ],
+    "deny": [
+      "Bash(rm -rf /*)",
+      "Bash(git push --force *)",
+      "Bash(git reset --hard *)"
+    ],
+    "defaultMode": "acceptEdits"
+  }
+}
