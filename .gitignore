@@ -45,3 +45,7 @@ next-env.d.ts
 
 # claude
 .claude/settings.local.json
+
+# python bytecode (scripts vendorises dans les skills)
+__pycache__/
+*.py[cod]
